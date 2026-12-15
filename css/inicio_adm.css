@@ -1,0 +1,487 @@
+/* ==========================================================================
+   CONFIGURACIÓN PREMIUM - PANEL DE INICIO DE GOBIERNO
+   ========================================================================== */
+:root {
+    --gob-primary: #D92E5E; /* Magenta institucional */
+    --gob-secondary: #F06A8F; /* Rosado complementario */
+    --gob-tertiary: #0A132D; /* Azul Profundo */
+    --gob-neutral: #F8FAFC; /* Gris de fondo ultralimpio */
+    --gob-white: #FFFFFF;
+    --gob-black: #1E293B; /* Texto gris oscuro profesional */
+    --gob-gray-a: #64748B; /* Texto de apoyo muteado */
+    --gob-border: #E2E8F0; /* Líneas divisorias tenues */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.04), 0 2px 4px -2px rgba(0,0,0,0.04);
+    --radius-lg: 10px;
+    --radius-md: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #F1F5F9;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--gob-black);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   HEADER & NAVEGACIÓN
+   ========================================================================== */
+.admin-header {
+    min-height: 72px;
+    background: var(--gob-tertiary);
+    color: white;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 4px solid var(--gob-primary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+    .admin-brand img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+        background: white;
+        padding: 4px;
+        border-radius: 50%;
+    }
+
+    .admin-brand h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .admin-brand span {
+        font-size: 12px;
+        opacity: .80;
+        display: block;
+    }
+
+.admin-menu {
+    display: flex;
+    gap: 4px;
+}
+
+    .admin-menu a {
+        color: #94A3B8;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .admin-menu a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .admin-menu a.active {
+            background: var(--gob-primary);
+            color: white;
+        }
+
+/* BOTONES */
+.logout-btn, .btn-primary {
+    background: var(--gob-primary);
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+    .logout-btn:hover, .btn-primary:hover {
+        background: #C92752;
+    }
+
+    .logout-btn:active, .btn-primary:active {
+        transform: scale(0.98);
+    }
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #F1F5F9;
+}
+
+    .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: white;
+    }
+
+/* CONTENEDOR PRINCIPAL */
+.admin-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* MENSAJES DE ALERTA */
+.mensaje-admin {
+    background: #ECFDF5;
+    border-left: 5px solid #10B981;
+    color: #065F46;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* CARDS ESTADÍSTICAS */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-card {
+    background: var(--gob-white);
+    padding: 16px 20px;
+    border: 1px solid var(--gob-border);
+    border-top: 3px solid var(--gob-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+    .dashboard-card h3 {
+        margin: 0;
+        color: var(--gob-gray-a);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+    }
+
+    .dashboard-card span {
+        display: block;
+        margin-top: 4px;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--gob-tertiary);
+    }
+
+/* ==========================================================================
+   ESTILOS DE TARJETAS CONTENEDORAS Y FORMULARIOS
+   ========================================================================== */
+.admin-card {
+    background: var(--gob-white);
+    padding: 24px;
+    border: 1px solid var(--gob-border);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 28px;
+    border-radius: var(--radius-lg);
+}
+
+.section-title-container {
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--gob-border);
+    padding-bottom: 14px;
+}
+
+.admin-card h2 {
+    margin: 0;
+    color: var(--gob-tertiary);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.section-subtitle {
+    margin: 4px 0 0;
+    color: var(--gob-gray-a);
+    font-size: 13px;
+}
+
+.subsection-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gob-tertiary);
+    margin: 28px 0 16px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+/* FORMULARIOS ESPACIADOS */
+.admin-form {
+    background: #F8FAFC;
+    padding: 20px;
+    border: 1px solid var(--gob-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.admin-form label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gob-tertiary);
+}
+
+.admin-form input[type="text"],
+.admin-form input[type="email"],
+.admin-form input[type="date"],
+.admin-form input[type="number"],
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #CBD5E1;
+    border-radius: var(--radius-md);
+    background: white;
+    color: var(--gob-black);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .admin-form input:focus,
+    .admin-form select:focus,
+    .admin-form textarea:focus {
+        outline: none;
+        border-color: var(--gob-primary);
+        box-shadow: 0 0 0 3px rgba(217, 46, 94, 0.12);
+    }
+
+.admin-form textarea {
+    resize: vertical;
+}
+
+/* PIE DE FORMULARIO (ORDEN, CHECKBOX Y BOTÓN) */
+.form-footer-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid var(--gob-border);
+    padding-top: 16px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.form-group-small-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .form-group-small-input label {
+        white-space: nowrap;
+    }
+
+    .form-group-small-input input {
+        width: 80px;
+    }
+
+.check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+    .check-label input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--gob-primary);
+    }
+
+/* ==========================================================================
+   ARREGLO DE CUADRÍCULAS DE ELEMENTOS SUBIDOS (GRIDS)
+   ========================================================================== */
+.admin-grid {
+    display: grid;
+    gap: 20px;
+}
+
+/* Cuadrícula para los banners horizontales grandes (Carrusel y Destacados) */
+.grid-hero {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Cuadrícula para Accesos Rápidos y Noticias */
+.grid-compact {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.admin-item {
+    border: 1px solid var(--gob-border);
+    background: white;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Contenedores de Imágenes Proporcionales */
+.img-container-hero {
+    width: 100%;
+    aspect-ratio: 21 / 9; /* Mantiene la proporción perfecta del banner sin estirarlo */
+    background: #E2E8F0;
+    overflow: hidden;
+}
+
+.img-container-compact {
+    width: 100%;
+    height: 150px;
+    background: #E2E8F0;
+    overflow: hidden;
+}
+
+    .img-container-hero img,
+    .img-container-compact img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+/* Vista previa si solo hay un icono */
+.icon-preview {
+    height: 120px;
+    font-size: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F1F5F9;
+    border-bottom: 1px solid var(--gob-border);
+}
+
+/* Contenido dentro de la tarjeta */
+.item-content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+    .item-content h3 {
+        margin: 0 0 6px 0;
+        color: var(--gob-tertiary);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .item-content p {
+        margin: 0 0 16px 0;
+        color: var(--gob-gray-a);
+        font-size: 12px;
+        line-height: 1.5;
+        flex-grow: 1;
+    }
+
+.meta-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--gob-primary);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.meta-date {
+    font-size: 11px;
+    color: var(--gob-gray-a);
+    margin-bottom: 6px;
+    display: block;
+}
+
+/* Acciones Integradas dentro de la Tarjeta */
+.item-actions {
+    border-top: 1px solid var(--gob-border);
+    padding-top: 12px;
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Botón de eliminar con bordes sutiles */
+.btn-danger-outline {
+    background: transparent;
+    border: 1px solid #FCA5A5;
+    color: #EF4444;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .btn-danger-outline:hover {
+        background: #EF4444;
+        color: white;
+        border-color: #EF4444;
+    }
+
+/* Tarjeta especial para Destacados Laterales */
+.destacado-preview-card {
+    border-left: 4px solid var(--gob-tertiary);
+}
+
+/* RESPONSIVO */
+@media (max-width: 1024px) {
+    .grid-compact {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-cards,
+    .grid-hero,
+    .grid-compact,
+    .form-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .form-footer-flex {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .form-footer-flex button {
+            width: 100%;
+            text-align: center;
+        }
+}

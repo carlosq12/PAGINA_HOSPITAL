@@ -1,0 +1,389 @@
+.galeria-hero {
+    padding: 90px 0;
+    background: linear-gradient(135deg, rgba(0,111,179,.96), rgba(10,19,45,.96)), url("../img/hospital.jpg") center/cover no-repeat;
+    color: white;
+}
+
+    .galeria-hero span {
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 8px 14px;
+        background: white;
+        color: var(--gob-primary);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
+
+    .galeria-hero h1 {
+        margin: 0 0 18px;
+        color: white;
+        font-size: 52px;
+    }
+
+    .galeria-hero p {
+        color: rgba(255,255,255,.92);
+        font-size: 20px;
+        max-width: 650px;
+    }
+
+.galeria-section {
+    margin-top: 55px;
+    margin-bottom: 55px;
+}
+
+.galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.galeria-card {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+    border: 1px solid var(--gob-accent);
+    background: var(--gob-neutral);
+}
+
+    .galeria-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .4s ease;
+    }
+
+    .galeria-card:hover img {
+        transform: scale(1.08);
+    }
+
+.galeria-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 22px;
+    background: linear-gradient(transparent, rgba(10,19,45,.92));
+    color: white;
+}
+
+    .galeria-info span {
+        display: inline-block;
+        margin-bottom: 8px;
+        padding: 5px 8px;
+        background: var(--gob-primary);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .galeria-info h3 {
+        margin: 0;
+        color: white;
+        font-size: 20px;
+    }
+
+@media (max-width: 900px) {
+    .galeria-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .galeria-hero h1 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 600px) {
+    .galeria-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.videos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.video-card {
+    background: white;
+    border: 1px solid var(--gob-accent);
+    overflow: hidden;
+}
+
+.video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--gob-tertiary);
+}
+
+    .video-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+.video-info {
+    padding: 20px;
+}
+
+    .video-info h3 {
+        margin: 0 0 8px;
+        color: var(--gob-primary);
+    }
+
+    .video-info p {
+        margin: 0;
+    }
+
+@media (max-width: 768px) {
+    .videos-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.galeria-info p {
+    color: #fff !important;
+}
+
+.galeria-card {
+    cursor: pointer;
+}
+.galeria-card {
+    cursor: pointer;
+}
+
+.galeria-info p {
+    color: #fff !important;
+}
+
+.modal-img {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .88);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+    .modal-img img {
+        max-width: 92%;
+        max-height: 90vh;
+        object-fit: contain;
+        background: #fff;
+    }
+
+    .modal-img span {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #fff;
+        font-size: 45px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+.galeria-filtros {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    padding: 26px;
+    margin-top: 70px;
+    margin-bottom: 55px;
+    box-shadow: 0 16px 40px rgba(10,19,45,.08);
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 18px;
+    align-items: end;
+    position: relative;
+    top: 0;
+}
+.filtro-grupo label {
+    display: block;
+    font-weight: 800;
+    color: var(--gob-tertiary);
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.filtro-grupo select,
+.filtro-grupo input {
+    width: 100%;
+    border: 1px solid #d5dbe7;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+}
+
+    .filtro-grupo select:focus,
+    .filtro-grupo input:focus {
+        border-color: var(--gob-primary);
+        box-shadow: 0 0 0 3px rgba(217,46,94,.12);
+    }
+
+.contador-galeria {
+    background: var(--gob-tertiary);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.categoria-chip {
+    display: inline-block;
+    background: rgba(255,255,255,.95);
+    color: var(--gob-primary);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.galeria-vacio {
+    display: none;
+    background: #fff;
+    padding: 35px;
+    border-radius: 20px;
+    text-align: center;
+    color: var(--gob-gray-a);
+    box-shadow: 0 10px 25px rgba(10,19,45,.08);
+}
+
+@media (max-width: 850px) {
+    .galeria-filtros {
+        grid-template-columns: 1fr;
+        margin-top: 30px;
+    }
+
+    .contador-galeria {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   QUIÉNES SOMOS - TABLET
+===================================================== */
+@media (max-width: 992px) {
+
+    .qs-hero {
+        padding: 70px 0;
+    }
+
+    .qs-hero h1 {
+        font-size: 42px;
+    }
+
+    .qs-hero p {
+        font-size: 18px;
+    }
+
+    .qs-grid,
+    .qs-cards,
+    .qs-directivos,
+    .qs-equipo {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+    }
+
+}
+
+/* =====================================================
+   QUIÉNES SOMOS - CELULAR
+===================================================== */
+@media (max-width: 768px) {
+
+    .qs-hero {
+        padding: 55px 0;
+        text-align: center;
+    }
+
+    .qs-hero h1 {
+        font-size: 34px;
+        line-height: 1.15;
+    }
+
+    .qs-hero p {
+        font-size: 16px;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    .qs-section {
+        padding: 45px 0;
+    }
+
+    .qs-grid,
+    .qs-cards,
+    .qs-directivos,
+    .qs-equipo {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .qs-card,
+    .qs-directivo,
+    .qs-equipo-card {
+        padding: 22px;
+    }
+
+    .qs-card h2,
+    .qs-card h3 {
+        font-size: 24px;
+    }
+
+    .qs-card p {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .qs-value img {
+        width: 70px;
+        height: 70px;
+    }
+
+    .qs-directivo img,
+    .qs-equipo-card img {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+
+}
+
+/* =====================================================
+   QUIÉNES SOMOS - CELULARES PEQUEÑOS
+===================================================== */
+@media (max-width: 480px) {
+
+    .qs-hero {
+        padding: 45px 0;
+    }
+
+    .qs-hero h1 {
+        font-size: 28px;
+    }
+
+    .qs-hero p {
+        font-size: 15px;
+    }
+
+    .qs-card,
+    .qs-directivo,
+    .qs-equipo-card {
+        padding: 18px;
+    }
+
+    .qs-card h2,
+    .qs-card h3 {
+        font-size: 21px;
+    }
+
+}
