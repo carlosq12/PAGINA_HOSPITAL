@@ -497,6 +497,7 @@ img {
     z-index: 1;
     top: 12px;
     left: 12px;
+    max-width: calc(100% - 24px);
     padding: 5px 8px;
     background: var(--gob-primary);
     color: var(--gob-white);

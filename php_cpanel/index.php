@@ -35,7 +35,7 @@ try {
     ) {
         $igId = trim((string)$igConfig['instagram_id']);
         $igToken = trim((string)$igConfig['access_token']);
-        $igUrl = 'https://graph.facebook.com/v21.0/' . rawurlencode($igId) . '/media?fields=id,caption,media_url,permalink,media_type,thumbnail_url&limit=4';
+        $igUrl = 'https://graph.facebook.com/v21.0/' . rawurlencode($igId) . '/media?fields=id,caption,media_url,permalink,media_type,thumbnail_url&limit=6';
         $igRes = httpGetJson($igUrl, ['Authorization: Bearer ' . $igToken], 5);
         if (is_array($igRes) && !empty($igRes['data']) && is_array($igRes['data'])) {
             foreach ($igRes['data'] as $post) {
@@ -67,7 +67,7 @@ try {
     ) {
         $pageId = trim((string)$fbConfig['page_id']);
         $fbToken = trim((string)$fbConfig['access_token']);
-        $fbUrl = 'https://graph.facebook.com/v21.0/' . rawurlencode($pageId) . '/posts?fields=id,message,full_picture,permalink_url&limit=4';
+        $fbUrl = 'https://graph.facebook.com/v21.0/' . rawurlencode($pageId) . '/posts?fields=id,message,full_picture,permalink_url&limit=6';
         $fbRes = httpGetJson($fbUrl, ['Authorization: Bearer ' . $fbToken], 5);
         if (is_array($fbRes) && !empty($fbRes['data']) && is_array($fbRes['data'])) {
             foreach ($fbRes['data'] as $post) {
