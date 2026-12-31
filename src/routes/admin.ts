@@ -283,13 +283,22 @@ router.post("/admin/index_adm.php", (req: Request, res: Response) => {
    2. INICIO (inicio_adm)
 ======================== */
 router.get("/admin/inicio_adm.php", (req: Request, res: Response) => {
+  const hashByTipo: Record<string, string> = {
+    hero: "#carrusel",
+    acceso: "#accesos",
+    destacado: "#destacados",
+    noticia: "#noticias",
+    servicio: "#servicios",
+  };
+
   if (req.query.eliminar && req.query.tipo) {
+    const tipo = String(req.query.tipo);
+    const hash = hashByTipo[tipo] || "";
     if (!verifyAdminCsrfQuery(req)) {
       req.session.mensaje_inicio = "Solicitud de eliminación no autorizada. Recarga la página e intenta nuevamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php${hash}`);
       return;
     }
-    const tipo = String(req.query.tipo);
     const id = Number.parseInt(String(req.query.eliminar), 10);
 
     if (tipo === "hero") {
@@ -305,12 +314,36 @@ router.get("/admin/inicio_adm.php", (req: Request, res: Response) => {
     }
 
     req.session.mensaje_inicio = "Registro eliminado correctamente.";
-    res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+    res.redirect(`${BASE_URL}/admin/inicio_adm.php${hash}`);
     return;
   }
 
   const mensaje = req.session.mensaje_inicio || "";
   delete req.session.mensaje_inicio;
+
+  const tipoEditar = req.query.tipo ? String(req.query.tipo) : "";
+  const idEditar = req.query.editar ? Number.parseInt(String(req.query.editar), 10) : 0;
+
+  const heroEditar =
+    tipoEditar === "hero" && idEditar > 0
+      ? store.inicio_hero.find((i) => i.id === idEditar) || null
+      : null;
+  const accesoEditar =
+    tipoEditar === "acceso" && idEditar > 0
+      ? store.inicio_accesos.find((i) => i.id === idEditar) || null
+      : null;
+  const destacadoEditar =
+    tipoEditar === "destacado" && idEditar > 0
+      ? store.accesos_destacados.find((i) => i.id === idEditar) || null
+      : null;
+  const noticiaEditar =
+    tipoEditar === "noticia" && idEditar > 0
+      ? store.noticias.find((i) => i.id === idEditar) || null
+      : null;
+  const servicioEditar =
+    tipoEditar === "servicio" && idEditar > 0
+      ? store.servicios.find((i) => i.id === idEditar) || null
+      : null;
 
   const heroes = [...store.inicio_hero].sort((a, b) => a.orden - b.orden || b.id - a.id);
   const accesos = [...store.inicio_accesos].sort((a, b) => a.orden - b.orden || b.id - a.id);
@@ -327,6 +360,11 @@ router.get("/admin/inicio_adm.php", (req: Request, res: Response) => {
     noticias,
     servicios,
     redes,
+    heroEditar,
+    accesoEditar,
+    destacadoEditar,
+    noticiaEditar,
+    servicioEditar,
     contacto: store.contacto,
     instagramConfig: store.instagram_config,
     facebookConfig: store.facebook_config,
@@ -357,58 +395,135 @@ router.post(
 
     const accion = String(req.body.accion ?? "");
     const uploadedRelPath = req.file ? `img/inicio/${req.file.filename}` : "";
+    const idPost = Number.parseInt(String(req.body.id ?? "0"), 10) || 0;
 
-    if (accion === "guardar_hero" || req.body.guardar_hero) {
-      store.inicio_hero.push({
-        id: store.nextId(store.inicio_hero),
-        titulo: String(req.body.titulo ?? ""),
-        subtitulo: String(req.body.subtitulo ?? ""),
-        texto_boton: String(req.body.texto_boton ?? ""),
-        enlace_boton: String(req.body.enlace_boton ?? ""),
-        imagen:
-          uploadedRelPath ||
-          sanitizeLocalImagePath(req.body.imagen_actual) ||
-          "img/hospital1.jpg",
-        orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
-        activo: req.body.activo ? 1 : 0,
-      });
-      req.session.mensaje_inicio = "Slide agregado correctamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+    if (
+      accion === "guardar_hero" ||
+      accion === "actualizar_hero" ||
+      req.body.guardar_hero ||
+      req.body.actualizar_hero
+    ) {
+      const esAct = (accion === "actualizar_hero" || Boolean(req.body.actualizar_hero)) && idPost > 0;
+      if (esAct) {
+        const item = store.inicio_hero.find((h) => h.id === idPost);
+        if (item) {
+          item.titulo = String(req.body.titulo ?? "").trim();
+          item.subtitulo = String(req.body.subtitulo ?? "").trim();
+          item.texto_boton = String(req.body.texto_boton ?? "").trim();
+          item.enlace_boton = String(req.body.enlace_boton ?? "").trim();
+          if (uploadedRelPath) {
+            item.imagen = uploadedRelPath;
+          }
+          item.orden = Number.parseInt(String(req.body.orden ?? "0"), 10) || 0;
+          item.activo = req.body.activo ? 1 : 0;
+          req.session.mensaje_inicio = "Slide actualizado correctamente.";
+        }
+      } else {
+        store.inicio_hero.push({
+          id: store.nextId(store.inicio_hero),
+          titulo: String(req.body.titulo ?? "").trim(),
+          subtitulo: String(req.body.subtitulo ?? "").trim(),
+          texto_boton: String(req.body.texto_boton ?? "").trim(),
+          enlace_boton: String(req.body.enlace_boton ?? "").trim(),
+          imagen:
+            uploadedRelPath ||
+            sanitizeLocalImagePath(req.body.imagen_actual) ||
+            "img/hospital1.jpg",
+          orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
+          activo: req.body.activo ? 1 : 0,
+        });
+        req.session.mensaje_inicio = "Slide agregado correctamente.";
+      }
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php#carrusel`);
       return;
     }
 
-    if (accion === "guardar_acceso" || req.body.guardar_acceso) {
-      store.inicio_accesos.push({
-        id: store.nextId(store.inicio_accesos),
-        titulo: String(req.body.titulo ?? ""),
-        descripcion: String(req.body.descripcion ?? ""),
-        icono: String(req.body.icono ?? ""),
-        imagen: uploadedRelPath,
-        enlace: String(req.body.enlace ?? "#"),
-        orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
-        activo: req.body.activo ? 1 : 0,
-      });
-      req.session.mensaje_inicio = "Acceso rápido agregado correctamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+    if (
+      accion === "guardar_acceso" ||
+      accion === "actualizar_acceso" ||
+      req.body.guardar_acceso ||
+      req.body.actualizar_acceso
+    ) {
+      const esAct = (accion === "actualizar_acceso" || Boolean(req.body.actualizar_acceso)) && idPost > 0;
+      if (esAct) {
+        const item = store.inicio_accesos.find((a) => a.id === idPost);
+        if (item) {
+          item.titulo = String(req.body.titulo ?? "").trim();
+          item.descripcion = String(req.body.descripcion ?? "").trim();
+          item.icono = String(req.body.icono ?? "").trim();
+          item.enlace = String(req.body.enlace ?? "#").trim() || "#";
+          if (req.body.eliminar_imagen) {
+            item.imagen = "";
+          }
+          if (uploadedRelPath) {
+            item.imagen = uploadedRelPath;
+          }
+          item.orden = Number.parseInt(String(req.body.orden ?? "0"), 10) || 0;
+          item.activo = req.body.activo ? 1 : 0;
+          req.session.mensaje_inicio = "Acceso rápido actualizado correctamente.";
+        }
+      } else {
+        store.inicio_accesos.push({
+          id: store.nextId(store.inicio_accesos),
+          titulo: String(req.body.titulo ?? "").trim(),
+          descripcion: String(req.body.descripcion ?? "").trim(),
+          icono: String(req.body.icono ?? "").trim(),
+          imagen: uploadedRelPath,
+          enlace: String(req.body.enlace ?? "#").trim() || "#",
+          orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
+          activo: req.body.activo ? 1 : 0,
+        });
+        req.session.mensaje_inicio = "Acceso rápido agregado correctamente.";
+      }
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php#accesos`);
       return;
     }
 
-    if (accion === "guardar_destacado" || req.body.guardar_destacado) {
-      store.accesos_destacados.push({
-        id: store.nextId(store.accesos_destacados),
-        titulo: String(req.body.titulo ?? ""),
-        subtitulo: String(req.body.subtitulo ?? ""),
-        imagen: uploadedRelPath,
-        enlace: String(req.body.enlace ?? "#"),
-        orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
-        activo: req.body.activo ? 1 : 0,
-      });
-      req.session.mensaje_inicio = "Acceso destacado agregado correctamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+    if (
+      accion === "guardar_destacado" ||
+      accion === "actualizar_destacado" ||
+      req.body.guardar_destacado ||
+      req.body.actualizar_destacado
+    ) {
+      const esAct = (accion === "actualizar_destacado" || Boolean(req.body.actualizar_destacado)) && idPost > 0;
+      if (esAct) {
+        const item = store.accesos_destacados.find((d) => d.id === idPost);
+        if (item) {
+          item.titulo = String(req.body.titulo ?? "").trim();
+          item.subtitulo = String(req.body.subtitulo ?? "").trim();
+          item.enlace = String(req.body.enlace ?? "#").trim() || "#";
+          if (req.body.eliminar_imagen) {
+            item.imagen = "";
+          }
+          if (uploadedRelPath) {
+            item.imagen = uploadedRelPath;
+          }
+          item.orden = Number.parseInt(String(req.body.orden ?? "0"), 10) || 0;
+          item.activo = req.body.activo ? 1 : 0;
+          req.session.mensaje_inicio = "Acceso destacado actualizado correctamente.";
+        }
+      } else {
+        store.accesos_destacados.push({
+          id: store.nextId(store.accesos_destacados),
+          titulo: String(req.body.titulo ?? "").trim(),
+          subtitulo: String(req.body.subtitulo ?? "").trim(),
+          imagen: uploadedRelPath,
+          enlace: String(req.body.enlace ?? "#").trim() || "#",
+          orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
+          activo: req.body.activo ? 1 : 0,
+        });
+        req.session.mensaje_inicio = "Acceso destacado agregado correctamente.";
+      }
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php#destacados`);
       return;
     }
 
-    if (accion === "guardar_noticia" || req.body.guardar_noticia) {
+    if (
+      accion === "guardar_noticia" ||
+      accion === "actualizar_noticia" ||
+      req.body.guardar_noticia ||
+      req.body.actualizar_noticia
+    ) {
       let imagen = uploadedRelPath;
       if (req.file) {
         const destDir = path.resolve(process.cwd(), "img", "noticias");
@@ -417,23 +532,46 @@ router.post(
         fs.renameSync(req.file.path, destFile);
         imagen = `img/noticias/${req.file.filename}`;
       }
-      store.noticias.push({
-        id: store.nextId(store.noticias),
-        titulo: String(req.body.titulo ?? ""),
-        resumen: String(req.body.resumen ?? ""),
-        contenido: String(req.body.contenido ?? ""),
-        imagen,
-        categoria: String(req.body.categoria ?? "General"),
-        color_tag: String(req.body.color_tag ?? "primary"),
-        fecha: String(req.body.fecha ?? new Date().toISOString().slice(0, 10)),
-        activo: req.body.activo ? 1 : 0,
-      });
-      req.session.mensaje_inicio = "Noticia agregada correctamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+      const esAct = (accion === "actualizar_noticia" || Boolean(req.body.actualizar_noticia)) && idPost > 0;
+      if (esAct) {
+        const item = store.noticias.find((n) => n.id === idPost);
+        if (item) {
+          item.titulo = String(req.body.titulo ?? "").trim();
+          item.resumen = String(req.body.resumen ?? "").trim();
+          item.contenido = String(req.body.contenido ?? "").trim();
+          item.categoria = String(req.body.categoria ?? "General").trim() || "General";
+          item.color_tag = String(req.body.color_tag ?? "primary");
+          item.fecha = String(req.body.fecha ?? item.fecha);
+          item.activo = req.body.activo ? 1 : 0;
+          if (imagen) {
+            item.imagen = imagen;
+          }
+          req.session.mensaje_inicio = "Noticia actualizada correctamente.";
+        }
+      } else {
+        store.noticias.push({
+          id: store.nextId(store.noticias),
+          titulo: String(req.body.titulo ?? "").trim(),
+          resumen: String(req.body.resumen ?? "").trim(),
+          contenido: String(req.body.contenido ?? "").trim(),
+          imagen,
+          categoria: String(req.body.categoria ?? "General").trim() || "General",
+          color_tag: String(req.body.color_tag ?? "primary"),
+          fecha: String(req.body.fecha ?? new Date().toISOString().slice(0, 10)),
+          activo: req.body.activo ? 1 : 0,
+        });
+        req.session.mensaje_inicio = "Noticia agregada correctamente.";
+      }
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php#noticias`);
       return;
     }
 
-    if (accion === "guardar_servicio" || req.body.guardar_servicio) {
+    if (
+      accion === "guardar_servicio" ||
+      accion === "actualizar_servicio" ||
+      req.body.guardar_servicio ||
+      req.body.actualizar_servicio
+    ) {
       let imagen = uploadedRelPath;
       if (req.file) {
         const destDir = path.resolve(process.cwd(), "img", "servicios");
@@ -442,15 +580,33 @@ router.post(
         fs.renameSync(req.file.path, destFile);
         imagen = `img/servicios/${req.file.filename}`;
       }
-      store.servicios.push({
-        id: store.nextId(store.servicios),
-        titulo: String(req.body.titulo ?? ""),
-        descripcion: String(req.body.descripcion ?? ""),
-        imagen,
-        orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
-        activo: req.body.activo ? 1 : 0,
-      });
-      req.session.mensaje_inicio = "Servicio agregado correctamente.";
+      const esAct = (accion === "actualizar_servicio" || Boolean(req.body.actualizar_servicio)) && idPost > 0;
+      if (esAct) {
+        const item = store.servicios.find((s) => s.id === idPost);
+        if (item) {
+          item.titulo = String(req.body.titulo ?? "").trim();
+          item.descripcion = String(req.body.descripcion ?? "").trim();
+          item.orden = Number.parseInt(String(req.body.orden ?? "0"), 10) || 0;
+          item.activo = req.body.activo ? 1 : 0;
+          if (req.body.eliminar_imagen) {
+            item.imagen = "";
+          }
+          if (imagen) {
+            item.imagen = imagen;
+          }
+          req.session.mensaje_inicio = "Servicio actualizado correctamente.";
+        }
+      } else {
+        store.servicios.push({
+          id: store.nextId(store.servicios),
+          titulo: String(req.body.titulo ?? "").trim(),
+          descripcion: String(req.body.descripcion ?? "").trim(),
+          imagen,
+          orden: Number.parseInt(String(req.body.orden ?? "0"), 10) || 0,
+          activo: req.body.activo ? 1 : 0,
+        });
+        req.session.mensaje_inicio = "Servicio agregado correctamente.";
+      }
       res.redirect(`${BASE_URL}/admin/inicio_adm.php#servicios`);
       return;
     }
@@ -462,7 +618,7 @@ router.post(
       store.contacto.correo = String(req.body.correo ?? "");
       store.contacto.mapa = String(req.body.mapa ?? "");
       req.session.mensaje_inicio = "Contacto actualizado correctamente.";
-      res.redirect(`${BASE_URL}/admin/inicio_adm.php`);
+      res.redirect(`${BASE_URL}/admin/inicio_adm.php#contacto`);
       return;
     }
 

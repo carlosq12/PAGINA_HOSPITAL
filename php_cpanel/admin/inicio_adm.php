@@ -47,8 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $accion = trim((string)($_POST['accion'] ?? ''));
 
-    // 1) Carrusel principal (Hero)
-    if ($accion === 'guardar_hero' || isset($_POST['guardar_hero'])) {
+    // 1) Carrusel principal (Hero) — Crear / Editar
+    if ($accion === 'guardar_hero' || $accion === 'actualizar_hero' || isset($_POST['guardar_hero']) || isset($_POST['actualizar_hero'])) {
+        $esAct = ($accion === 'actualizar_hero' || isset($_POST['actualizar_hero'])) && (int)($_POST['id'] ?? 0) > 0;
+        $id = (int)($_POST['id'] ?? 0);
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $subtitulo = trim((string)($_POST['subtitulo'] ?? ''));
         $textoBoton = trim((string)($_POST['texto_boton'] ?? ''));
@@ -61,18 +63,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imagen = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'hero', $uploadErr) : null;
-        if ($uploadErr !== null || $imagen === null) {
-            redirectInicioAdm($uploadErr ?: 'Debes subir una imagen válida para el carrusel.', 'error', 'carrusel');
+        $imagenNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'hero', $uploadErr) : null;
+        if ($uploadErr !== null) {
+            redirectInicioAdm($uploadErr, 'error', 'carrusel');
         }
 
-        $ins = $pdo->prepare('INSERT INTO inicio_hero (titulo, subtitulo, texto_boton, enlace_boton, imagen, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([$titulo, $subtitulo, $textoBoton, $enlaceBoton, $imagen, $orden, $activo]);
-        redirectInicioAdm('Slide guardado correctamente en el carrusel principal.', 'ok', 'carrusel');
+        if ($esAct) {
+            $sel = $pdo->prepare('SELECT imagen FROM inicio_hero WHERE id = ? LIMIT 1');
+            $sel->execute([$id]);
+            $actual = $sel->fetch();
+            if (!$actual) {
+                redirectInicioAdm('El slide seleccionado no existe.', 'error', 'carrusel');
+            }
+            $imagenFinal = (string)($actual['imagen'] ?? '');
+            if ($imagenNueva !== null) {
+                if ($imagenFinal !== '') {
+                    safeDeleteLocalFile($imagenFinal, ['src/img']);
+                }
+                $imagenFinal = $imagenNueva;
+            }
+            $upd = $pdo->prepare('UPDATE inicio_hero SET titulo = ?, subtitulo = ?, texto_boton = ?, enlace_boton = ?, imagen = ?, orden = ?, activo = ? WHERE id = ?');
+            $upd->execute([$titulo, $subtitulo, $textoBoton, $enlaceBoton, $imagenFinal, $orden, $activo, $id]);
+            redirectInicioAdm('Slide actualizado correctamente.', 'ok', 'carrusel');
+        } else {
+            if ($imagenNueva === null) {
+                redirectInicioAdm('Debes subir una imagen válida para el carrusel.', 'error', 'carrusel');
+            }
+            $ins = $pdo->prepare('INSERT INTO inicio_hero (titulo, subtitulo, texto_boton, enlace_boton, imagen, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            $ins->execute([$titulo, $subtitulo, $textoBoton, $enlaceBoton, $imagenNueva, $orden, $activo]);
+            redirectInicioAdm('Slide guardado correctamente en el carrusel principal.', 'ok', 'carrusel');
+        }
     }
 
-    // 2) Accesos rápidos
-    if ($accion === 'guardar_acceso' || isset($_POST['guardar_acceso'])) {
+    // 2) Accesos rápidos — Crear / Editar
+    if ($accion === 'guardar_acceso' || $accion === 'actualizar_acceso' || isset($_POST['guardar_acceso']) || isset($_POST['actualizar_acceso'])) {
+        $esAct = ($accion === 'actualizar_acceso' || isset($_POST['actualizar_acceso'])) && (int)($_POST['id'] ?? 0) > 0;
+        $id = (int)($_POST['id'] ?? 0);
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $descripcion = trim((string)($_POST['descripcion'] ?? ''));
         $icono = trim((string)($_POST['icono'] ?? ''));
@@ -85,18 +111,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imagen = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'acceso', $uploadErr) : null;
+        $imagenNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'acceso', $uploadErr) : null;
         if ($uploadErr !== null) {
             redirectInicioAdm($uploadErr, 'error', 'accesos');
         }
 
-        $ins = $pdo->prepare('INSERT INTO inicio_accesos (titulo, descripcion, icono, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([$titulo, $descripcion, $icono, $imagen ?? '', $enlace, $orden, $activo]);
-        redirectInicioAdm('Acceso rápido guardado correctamente.', 'ok', 'accesos');
+        if ($esAct) {
+            $sel = $pdo->prepare('SELECT imagen FROM inicio_accesos WHERE id = ? LIMIT 1');
+            $sel->execute([$id]);
+            $actual = $sel->fetch();
+            if (!$actual) {
+                redirectInicioAdm('El acceso rápido seleccionado no existe.', 'error', 'accesos');
+            }
+            $imagenFinal = (string)($actual['imagen'] ?? '');
+            if (isset($_POST['eliminar_imagen']) && $imagenFinal !== '') {
+                safeDeleteLocalFile($imagenFinal, ['src/img']);
+                $imagenFinal = '';
+            }
+            if ($imagenNueva !== null) {
+                if ($imagenFinal !== '') {
+                    safeDeleteLocalFile($imagenFinal, ['src/img']);
+                }
+                $imagenFinal = $imagenNueva;
+            }
+            $upd = $pdo->prepare('UPDATE inicio_accesos SET titulo = ?, descripcion = ?, icono = ?, imagen = ?, enlace = ?, orden = ?, activo = ? WHERE id = ?');
+            $upd->execute([$titulo, $descripcion, $icono, $imagenFinal, $enlace, $orden, $activo, $id]);
+            redirectInicioAdm('Acceso rápido actualizado correctamente.', 'ok', 'accesos');
+        } else {
+            $ins = $pdo->prepare('INSERT INTO inicio_accesos (titulo, descripcion, icono, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            $ins->execute([$titulo, $descripcion, $icono, $imagenNueva ?? '', $enlace, $orden, $activo]);
+            redirectInicioAdm('Acceso rápido guardado correctamente.', 'ok', 'accesos');
+        }
     }
 
-    // 3) Accesos destacados laterales
-    if ($accion === 'guardar_destacado' || isset($_POST['guardar_destacado'])) {
+    // 3) Accesos destacados laterales — Crear / Editar
+    if ($accion === 'guardar_destacado' || $accion === 'actualizar_destacado' || isset($_POST['guardar_destacado']) || isset($_POST['actualizar_destacado'])) {
+        $esAct = ($accion === 'actualizar_destacado' || isset($_POST['actualizar_destacado'])) && (int)($_POST['id'] ?? 0) > 0;
+        $id = (int)($_POST['id'] ?? 0);
         $subtitulo = trim((string)($_POST['subtitulo'] ?? ''));
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $enlace = sanitizeSafeLink((string)($_POST['enlace'] ?? '#')) ?: '#';
@@ -108,18 +159,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imagen = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'destacado', $uploadErr) : null;
+        $imagenNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'destacado', $uploadErr) : null;
         if ($uploadErr !== null) {
             redirectInicioAdm($uploadErr, 'error', 'destacados');
         }
 
-        $ins = $pdo->prepare('INSERT INTO accesos_destacados (titulo, subtitulo, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?)');
-        $ins->execute([$titulo, $subtitulo, $imagen ?? '', $enlace, $orden, $activo]);
-        redirectInicioAdm('Banner destacado guardado correctamente.', 'ok', 'destacados');
+        if ($esAct) {
+            $sel = $pdo->prepare('SELECT imagen FROM accesos_destacados WHERE id = ? LIMIT 1');
+            $sel->execute([$id]);
+            $actual = $sel->fetch();
+            if (!$actual) {
+                redirectInicioAdm('El banner destacado seleccionado no existe.', 'error', 'destacados');
+            }
+            $imagenFinal = (string)($actual['imagen'] ?? '');
+            if (isset($_POST['eliminar_imagen']) && $imagenFinal !== '') {
+                safeDeleteLocalFile($imagenFinal, ['src/img']);
+                $imagenFinal = '';
+            }
+            if ($imagenNueva !== null) {
+                if ($imagenFinal !== '') {
+                    safeDeleteLocalFile($imagenFinal, ['src/img']);
+                }
+                $imagenFinal = $imagenNueva;
+            }
+            $upd = $pdo->prepare('UPDATE accesos_destacados SET titulo = ?, subtitulo = ?, imagen = ?, enlace = ?, orden = ?, activo = ? WHERE id = ?');
+            $upd->execute([$titulo, $subtitulo, $imagenFinal, $enlace, $orden, $activo, $id]);
+            redirectInicioAdm('Banner destacado actualizado correctamente.', 'ok', 'destacados');
+        } else {
+            $ins = $pdo->prepare('INSERT INTO accesos_destacados (titulo, subtitulo, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?)');
+            $ins->execute([$titulo, $subtitulo, $imagenNueva ?? '', $enlace, $orden, $activo]);
+            redirectInicioAdm('Banner destacado guardado correctamente.', 'ok', 'destacados');
+        }
     }
 
-    // 4) Noticias y Novedades
-    if ($accion === 'guardar_noticia' || isset($_POST['guardar_noticia'])) {
+    // 4) Noticias y Novedades — Crear / Editar
+    if ($accion === 'guardar_noticia' || $accion === 'actualizar_noticia' || isset($_POST['guardar_noticia']) || isset($_POST['actualizar_noticia'])) {
+        $esAct = ($accion === 'actualizar_noticia' || isset($_POST['actualizar_noticia'])) && (int)($_POST['id'] ?? 0) > 0;
+        $id = (int)($_POST['id'] ?? 0);
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $fecha = trim((string)($_POST['fecha'] ?? ''));
         $categoria = trim((string)($_POST['categoria'] ?? 'Institucional')) ?: 'Institucional';
@@ -139,14 +215,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imagen = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'noticia', $uploadErr) : null;
-        if ($uploadErr !== null || $imagen === null) {
-            redirectInicioAdm($uploadErr ?: 'Debes adjuntar una fotografía válida para la noticia.', 'error', 'noticias');
+        $imagenNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'noticia', $uploadErr) : null;
+        if ($uploadErr !== null) {
+            redirectInicioAdm($uploadErr, 'error', 'noticias');
         }
 
-        $ins = $pdo->prepare('INSERT INTO noticias (titulo, resumen, contenido, imagen, categoria, color_tag, fecha, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([$titulo, $resumen, $contenido, $imagen, $categoria, $colorTag, $fecha, $activo]);
-        redirectInicioAdm('Noticia publicada correctamente.', 'ok', 'noticias');
+        if ($esAct) {
+            $sel = $pdo->prepare('SELECT imagen FROM noticias WHERE id = ? LIMIT 1');
+            $sel->execute([$id]);
+            $actual = $sel->fetch();
+            if (!$actual) {
+                redirectInicioAdm('La noticia seleccionada no existe.', 'error', 'noticias');
+            }
+            $imagenFinal = (string)($actual['imagen'] ?? '');
+            if ($imagenNueva !== null) {
+                if ($imagenFinal !== '') {
+                    safeDeleteLocalFile($imagenFinal, ['src/img']);
+                }
+                $imagenFinal = $imagenNueva;
+            }
+            $upd = $pdo->prepare('UPDATE noticias SET titulo = ?, resumen = ?, contenido = ?, imagen = ?, categoria = ?, color_tag = ?, fecha = ?, activo = ? WHERE id = ?');
+            $upd->execute([$titulo, $resumen, $contenido, $imagenFinal, $categoria, $colorTag, $fecha, $activo, $id]);
+            redirectInicioAdm('Noticia actualizada correctamente.', 'ok', 'noticias');
+        } else {
+            if ($imagenNueva === null) {
+                redirectInicioAdm('Debes adjuntar una fotografía válida para la noticia.', 'error', 'noticias');
+            }
+            $ins = $pdo->prepare('INSERT INTO noticias (titulo, resumen, contenido, imagen, categoria, color_tag, fecha, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            $ins->execute([$titulo, $resumen, $contenido, $imagenNueva, $categoria, $colorTag, $fecha, $activo]);
+            redirectInicioAdm('Noticia publicada correctamente.', 'ok', 'noticias');
+        }
     }
 
     // 5) Información de Contacto
@@ -186,8 +284,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirectInicioAdm('Enlaces de redes sociales actualizados correctamente.', 'ok', 'contacto');
     }
 
-    // 7) Servicios Destacados
-    if ($accion === 'guardar_servicio' || isset($_POST['guardar_servicio'])) {
+    // 7) Servicios Destacados — Crear / Editar
+    if ($accion === 'guardar_servicio' || $accion === 'actualizar_servicio' || isset($_POST['guardar_servicio']) || isset($_POST['actualizar_servicio'])) {
+        $esAct = ($accion === 'actualizar_servicio' || isset($_POST['actualizar_servicio'])) && (int)($_POST['id'] ?? 0) > 0;
+        $id = (int)($_POST['id'] ?? 0);
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $descripcion = trim((string)($_POST['descripcion'] ?? ''));
         $orden = (int)($_POST['orden'] ?? 0);
@@ -198,14 +298,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imagen = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'servicio', $uploadErr) : null;
+        $imagenNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'servicio', $uploadErr) : null;
         if ($uploadErr !== null) {
             redirectInicioAdm($uploadErr, 'error', 'servicios');
         }
 
-        $ins = $pdo->prepare('INSERT INTO servicios (titulo, descripcion, imagen, orden, activo) VALUES (?, ?, ?, ?, ?)');
-        $ins->execute([$titulo, $descripcion, $imagen ?? '', $orden, $activo]);
-        redirectInicioAdm('Servicio destacado guardado correctamente.', 'ok', 'servicios');
+        if ($esAct) {
+            $sel = $pdo->prepare('SELECT imagen FROM servicios WHERE id = ? LIMIT 1');
+            $sel->execute([$id]);
+            $actual = $sel->fetch();
+            if (!$actual) {
+                redirectInicioAdm('El servicio seleccionado no existe.', 'error', 'servicios');
+            }
+            $imagenFinal = (string)($actual['imagen'] ?? '');
+            if (isset($_POST['eliminar_imagen']) && $imagenFinal !== '') {
+                safeDeleteLocalFile($imagenFinal, ['src/img']);
+                $imagenFinal = '';
+            }
+            if ($imagenNueva !== null) {
+                if ($imagenFinal !== '') {
+                    safeDeleteLocalFile($imagenFinal, ['src/img']);
+                }
+                $imagenFinal = $imagenNueva;
+            }
+            $upd = $pdo->prepare('UPDATE servicios SET titulo = ?, descripcion = ?, imagen = ?, orden = ?, activo = ? WHERE id = ?');
+            $upd->execute([$titulo, $descripcion, $imagenFinal, $orden, $activo, $id]);
+            redirectInicioAdm('Servicio actualizado correctamente.', 'ok', 'servicios');
+        } else {
+            $ins = $pdo->prepare('INSERT INTO servicios (titulo, descripcion, imagen, orden, activo) VALUES (?, ?, ?, ?, ?)');
+            $ins->execute([$titulo, $descripcion, $imagenNueva ?? '', $orden, $activo]);
+            redirectInicioAdm('Servicio destacado guardado correctamente.', 'ok', 'servicios');
+        }
     }
 
     // 8) Configuración Instagram
@@ -280,11 +403,11 @@ if (isset($_GET['eliminar'], $_GET['tipo'])) {
     $id = (int)$_GET['eliminar'];
 
     $map = [
-        'hero'      => ['tabla' => 'inicio_hero',        'msg' => 'Slide eliminado del carrusel.',           'hash' => 'carrusel'],
-        'acceso'    => ['tabla' => 'inicio_accesos',     'msg' => 'Acceso rápido eliminado.',                'hash' => 'accesos'],
-        'destacado' => ['tabla' => 'accesos_destacados', 'msg' => 'Banner destacado eliminado.',             'hash' => 'destacados'],
-        'noticia'   => ['tabla' => 'noticias',           'msg' => 'Noticia eliminada correctamente.',        'hash' => 'noticias'],
-        'servicio'  => ['tabla' => 'servicios',          'msg' => 'Servicio eliminado correctamente.',       'hash' => 'servicios'],
+        'hero'      => ['tabla' => 'inicio_hero',        'msg' => 'Slide eliminado del carrusel.',     'hash' => 'carrusel'],
+        'acceso'    => ['tabla' => 'inicio_accesos',     'msg' => 'Acceso rápido eliminado.',          'hash' => 'accesos'],
+        'destacado' => ['tabla' => 'accesos_destacados', 'msg' => 'Banner destacado eliminado.',       'hash' => 'destacados'],
+        'noticia'   => ['tabla' => 'noticias',           'msg' => 'Noticia eliminada correctamente.',  'hash' => 'noticias'],
+        'servicio'  => ['tabla' => 'servicios',          'msg' => 'Servicio eliminado correctamente.', 'hash' => 'servicios'],
     ];
 
     if ($id > 0 && isset($map[$tipo])) {
@@ -303,11 +426,46 @@ if (isset($_GET['eliminar'], $_GET['tipo'])) {
     }
 }
 
+// Carga de elemento en modo edición
+$heroEditar = null;
+$accesoEditar = null;
+$destacadoEditar = null;
+$noticiaEditar = null;
+$servicioEditar = null;
+
+if (isset($_GET['editar'], $_GET['tipo'])) {
+    $editId = (int)$_GET['editar'];
+    $editTipo = trim((string)$_GET['tipo']);
+    if ($editId > 0) {
+        if ($editTipo === 'hero') {
+            $st = $pdo->prepare('SELECT * FROM inicio_hero WHERE id = ? LIMIT 1');
+            $st->execute([$editId]);
+            $heroEditar = $st->fetch() ?: null;
+        } elseif ($editTipo === 'acceso') {
+            $st = $pdo->prepare('SELECT * FROM inicio_accesos WHERE id = ? LIMIT 1');
+            $st->execute([$editId]);
+            $accesoEditar = $st->fetch() ?: null;
+        } elseif ($editTipo === 'destacado') {
+            $st = $pdo->prepare('SELECT * FROM accesos_destacados WHERE id = ? LIMIT 1');
+            $st->execute([$editId]);
+            $destacadoEditar = $st->fetch() ?: null;
+        } elseif ($editTipo === 'noticia') {
+            $st = $pdo->prepare("SELECT id, titulo, resumen, contenido, imagen, categoria, color_tag, DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, activo FROM noticias WHERE id = ? LIMIT 1");
+            $st->execute([$editId]);
+            $noticiaEditar = $st->fetch() ?: null;
+        } elseif ($editTipo === 'servicio') {
+            $st = $pdo->prepare('SELECT * FROM servicios WHERE id = ? LIMIT 1');
+            $st->execute([$editId]);
+            $servicioEditar = $st->fetch() ?: null;
+        }
+    }
+}
+
 // Carga de datos para la vista
 $heroes = $pdo->query('SELECT * FROM inicio_hero ORDER BY orden ASC, id DESC')->fetchAll();
 $accesos = $pdo->query('SELECT * FROM inicio_accesos ORDER BY orden ASC, id DESC')->fetchAll();
 $destacados = $pdo->query('SELECT * FROM accesos_destacados ORDER BY orden ASC, id DESC')->fetchAll();
-$noticias = $pdo->query('SELECT * FROM noticias ORDER BY fecha DESC, id DESC')->fetchAll();
+$noticias = $pdo->query("SELECT id, titulo, resumen, contenido, imagen, categoria, color_tag, DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, activo FROM noticias ORDER BY fecha DESC, id DESC")->fetchAll();
 $servicios = $pdo->query('SELECT * FROM servicios ORDER BY orden ASC, id DESC')->fetchAll();
 $redes = $pdo->query('SELECT * FROM redes_sociales ORDER BY id ASC')->fetchAll();
 
@@ -491,6 +649,9 @@ $csrfToken = getCsrfToken();
         <a href="#facebook" class="admin-jump-link">Facebook</a>
     </nav>
 
+    <!-- =========================================================
+         1. CARRUSEL PRINCIPAL (SLIDES)
+    ========================================================= -->
     <section class="admin-panel-card" id="carrusel">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -502,40 +663,52 @@ $csrfToken = getCsrfToken();
                     </svg>
                 </span>
                 <div>
-                    <h2>Carrusel principal</h2>
-                    <p>Gestione las imágenes deslizantes que se muestran en la cabecera del portal público.</p>
+                    <h2><?= $heroEditar ? 'Editar slide del carrusel' : 'Carrusel principal' ?></h2>
+                    <p><?= $heroEditar ? 'Modifica el título, botón, enlace o reemplaza la imagen del slide seleccionado.' : 'Gestione las imágenes deslizantes que se muestran en la cabecera del portal público.' ?></p>
                 </div>
             </div>
+            <?php if ($heroEditar): ?>
+                <a href="<?= e(urlLocal('admin/inicio_adm.php#carrusel')) ?>" class="adm-btn-secondary">Cancelar edición</a>
+            <?php endif; ?>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/inicio_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_hero">
+            <input type="hidden" name="accion" value="<?= $heroEditar ? 'actualizar_hero' : 'guardar_hero' ?>">
+            <?php if ($heroEditar): ?>
+                <input type="hidden" name="id" value="<?= (int)$heroEditar['id'] ?>">
+            <?php endif; ?>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="hero-titulo">Título del slide</label>
-                    <input id="hero-titulo" type="text" name="titulo" placeholder="Ej: Ingrese su solicitud OIRS" required>
+                    <input id="hero-titulo" type="text" name="titulo" value="<?= e($heroEditar ? (string)($heroEditar['titulo'] ?? '') : '') ?>" placeholder="Ej: Ingrese su solicitud OIRS" required>
                 </div>
 
                 <div class="user-field">
-                    <label for="hero-imagen">Imagen del banner</label>
-                    <input id="hero-imagen" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                    <label for="hero-imagen"><?= $heroEditar ? 'Reemplazar imagen del banner (opcional)' : 'Imagen del banner' ?></label>
+                    <?php if ($heroEditar && !empty($heroEditar['imagen'])): ?>
+                        <div class="current-thumb-box">
+                            <img src="<?= e(imagenUrl((string)$heroEditar['imagen'])) ?>" alt="Banner actual">
+                            <span class="field-hint">Dejar vacío para mantener la imagen actual</span>
+                        </div>
+                    <?php endif; ?>
+                    <input id="hero-imagen" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" <?= $heroEditar ? '' : 'required' ?>>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="hero-subtitulo">Subtítulo / Descripción corta</label>
-                    <textarea id="hero-subtitulo" name="subtitulo" rows="2" placeholder="Escriba aquí la descripción complementaria..."></textarea>
+                    <textarea id="hero-subtitulo" name="subtitulo" rows="2" placeholder="Escriba aquí la descripción complementaria..."><?= e($heroEditar ? (string)($heroEditar['subtitulo'] ?? '') : '') ?></textarea>
                 </div>
 
                 <div class="user-field">
                     <label for="hero-texto-boton">Texto del botón</label>
-                    <input id="hero-texto-boton" type="text" name="texto_boton" placeholder="Ej: Solicitar Aquí">
+                    <input id="hero-texto-boton" type="text" name="texto_boton" value="<?= e($heroEditar ? (string)($heroEditar['texto_boton'] ?? '') : '') ?>" placeholder="Ej: Solicitar Aquí">
                 </div>
 
                 <div class="user-field">
                     <label for="hero-enlace-boton">Enlace de redirección</label>
-                    <input id="hero-enlace-boton" type="text" name="enlace_boton" placeholder="Ej: /oirs.php o https://...">
+                    <input id="hero-enlace-boton" type="text" name="enlace_boton" value="<?= e($heroEditar ? (string)($heroEditar['enlace_boton'] ?? '') : '') ?>" placeholder="Ej: /oirs.php o https://...">
                 </div>
             </div>
 
@@ -543,16 +716,21 @@ $csrfToken = getCsrfToken();
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="hero-orden">Orden</label>
-                        <input id="hero-orden" type="number" name="orden" value="0">
+                        <input id="hero-orden" type="number" name="orden" value="<?= $heroEditar ? (int)($heroEditar['orden'] ?? 0) : 0 ?>">
                     </div>
                     <label class="user-check-toggle" for="hero-activo">
-                        <input id="hero-activo" type="checkbox" name="activo" checked>
+                        <input id="hero-activo" type="checkbox" name="activo" <?= (!$heroEditar || (int)($heroEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
                         <span>Slide activo y visible</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_hero" value="1" class="adm-btn-primary">Guardar slide</button>
+                    <?php if ($heroEditar): ?>
+                        <a href="<?= e(urlLocal('admin/inicio_adm.php#carrusel')) ?>" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_hero" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <?php else: ?>
+                        <button type="submit" name="guardar_hero" value="1" class="adm-btn-primary">Guardar slide</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -563,17 +741,25 @@ $csrfToken = getCsrfToken();
         </div>
 
         <div class="adm-items-grid cols-2">
-            <?php foreach ($heroes as $h): ?>
-                <article class="adm-item-card">
+            <?php foreach ($heroes as $h):
+                $heroActivo = (int)($h['activo'] ?? 0) === 1;
+            ?>
+                <article class="adm-item-card <?= ($heroEditar && (int)$heroEditar['id'] === (int)$h['id']) ? 'is-editing' : '' ?>">
                     <div class="adm-item-media is-hero">
                         <img src="<?= e(imagenUrl((string)($h['imagen'] ?? ''))) ?>" alt="<?= e((string)($h['titulo'] ?? '')) ?>">
                     </div>
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<?= $heroActivo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $heroActivo ? 'Activo' : 'Oculto' ?></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <?= (int)($h['orden'] ?? 0) ?></span>
+                        </div>
                         <h3><?= e((string)($h['titulo'] ?? '')) ?></h3>
                         <?php if (!empty($h['subtitulo'])): ?>
                             <p><?= e((string)$h['subtitulo']) ?></p>
                         <?php endif; ?>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=hero&editar=' . (int)$h['id'] . '#carrusel')) ?>">Editar</a>
                             <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=hero&eliminar=' . (int)$h['id'] . '&csrf=' . urlencode($csrfToken))) ?>" onclick="return confirm('¿Eliminar este slide del carrusel?');">Eliminar</a>
                         </div>
                     </div>
@@ -582,6 +768,9 @@ $csrfToken = getCsrfToken();
         </div>
     </section>
 
+    <!-- =========================================================
+         2. ACCESOS RÁPIDOS
+    ========================================================= -->
     <section class="admin-panel-card" id="accesos">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -591,40 +780,55 @@ $csrfToken = getCsrfToken();
                     </svg>
                 </span>
                 <div>
-                    <h2>Accesos rápidos</h2>
-                    <p>Accesos principales situados en la portada central del sitio público.</p>
+                    <h2><?= $accesoEditar ? 'Editar acceso rápido' : 'Accesos rápidos' ?></h2>
+                    <p><?= $accesoEditar ? 'Actualiza el título, ícono, enlace o imagen del acceso seleccionado.' : 'Accesos principales situados en la portada central del sitio público.' ?></p>
                 </div>
             </div>
+            <?php if ($accesoEditar): ?>
+                <a href="<?= e(urlLocal('admin/inicio_adm.php#accesos')) ?>" class="adm-btn-secondary">Cancelar edición</a>
+            <?php endif; ?>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/inicio_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_acceso">
+            <input type="hidden" name="accion" value="<?= $accesoEditar ? 'actualizar_acceso' : 'guardar_acceso' ?>">
+            <?php if ($accesoEditar): ?>
+                <input type="hidden" name="id" value="<?= (int)$accesoEditar['id'] ?>">
+            <?php endif; ?>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="acc-titulo">Título del acceso</label>
-                    <input id="acc-titulo" type="text" name="titulo" placeholder="Ej: Reserva de Horas" required>
+                    <input id="acc-titulo" type="text" name="titulo" value="<?= e($accesoEditar ? (string)($accesoEditar['titulo'] ?? '') : '') ?>" placeholder="Ej: Reserva de Horas" required>
                 </div>
 
                 <div class="user-field">
                     <label for="acc-icono">Ícono representativo</label>
-                    <input id="acc-icono" type="text" name="icono" placeholder="Ej: 📅">
+                    <input id="acc-icono" type="text" name="icono" value="<?= e($accesoEditar ? (string)($accesoEditar['icono'] ?? '') : '') ?>" placeholder="Ej: 📅">
                 </div>
 
                 <div class="user-field span-2">
                     <label for="acc-desc">Descripción corta del servicio</label>
-                    <textarea id="acc-desc" name="descripcion" rows="2" placeholder="Breve texto descriptivo..."></textarea>
+                    <textarea id="acc-desc" name="descripcion" rows="2" placeholder="Breve texto descriptivo..."><?= e($accesoEditar ? (string)($accesoEditar['descripcion'] ?? '') : '') ?></textarea>
                 </div>
 
                 <div class="user-field">
                     <label for="acc-img">Imagen opcional</label>
+                    <?php if ($accesoEditar && !empty($accesoEditar['imagen'])): ?>
+                        <div class="current-thumb-box">
+                            <img src="<?= e(imagenUrl((string)$accesoEditar['imagen'])) ?>" alt="Imagen actual">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen">
+                                <span>Eliminar imagen actual</span>
+                            </label>
+                        </div>
+                    <?php endif; ?>
                     <input id="acc-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field">
                     <label for="acc-enlace">Enlace destino</label>
-                    <input id="acc-enlace" type="text" name="enlace" placeholder="Ej: /reserva.php">
+                    <input id="acc-enlace" type="text" name="enlace" value="<?= e($accesoEditar ? (string)($accesoEditar['enlace'] ?? '') : '') ?>" placeholder="Ej: /reserva.php">
                 </div>
             </div>
 
@@ -632,16 +836,21 @@ $csrfToken = getCsrfToken();
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="acc-orden">Orden</label>
-                        <input id="acc-orden" type="number" name="orden" value="0">
+                        <input id="acc-orden" type="number" name="orden" value="<?= $accesoEditar ? (int)($accesoEditar['orden'] ?? 0) : 0 ?>">
                     </div>
                     <label class="user-check-toggle" for="acc-activo">
-                        <input id="acc-activo" type="checkbox" name="activo" checked>
+                        <input id="acc-activo" type="checkbox" name="activo" <?= (!$accesoEditar || (int)($accesoEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
                         <span>Acceso activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_acceso" value="1" class="adm-btn-primary">Guardar acceso</button>
+                    <?php if ($accesoEditar): ?>
+                        <a href="<?= e(urlLocal('admin/inicio_adm.php#accesos')) ?>" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_acceso" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <?php else: ?>
+                        <button type="submit" name="guardar_acceso" value="1" class="adm-btn-primary">Guardar acceso</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -652,8 +861,10 @@ $csrfToken = getCsrfToken();
         </div>
 
         <div class="adm-items-grid">
-            <?php foreach ($accesos as $a): ?>
-                <article class="adm-item-card">
+            <?php foreach ($accesos as $a):
+                $accActivo = (int)($a['activo'] ?? 0) === 1;
+            ?>
+                <article class="adm-item-card <?= ($accesoEditar && (int)$accesoEditar['id'] === (int)$a['id']) ? 'is-editing' : '' ?>">
                     <?php if (!empty($a['imagen'])): ?>
                         <div class="adm-item-media">
                             <img src="<?= e(imagenUrl((string)$a['imagen'])) ?>" alt="<?= e((string)($a['titulo'] ?? '')) ?>">
@@ -665,11 +876,17 @@ $csrfToken = getCsrfToken();
                     <?php endif; ?>
 
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<?= $accActivo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $accActivo ? 'Activo' : 'Oculto' ?></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <?= (int)($a['orden'] ?? 0) ?></span>
+                        </div>
                         <h3><?= e((string)($a['titulo'] ?? '')) ?></h3>
                         <?php if (!empty($a['descripcion'])): ?>
                             <p><?= e((string)$a['descripcion']) ?></p>
                         <?php endif; ?>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=acceso&editar=' . (int)$a['id'] . '#accesos')) ?>">Editar</a>
                             <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=acceso&eliminar=' . (int)$a['id'] . '&csrf=' . urlencode($csrfToken))) ?>" onclick="return confirm('¿Eliminar este acceso rápido?');">Eliminar</a>
                         </div>
                     </div>
@@ -678,6 +895,9 @@ $csrfToken = getCsrfToken();
         </div>
     </section>
 
+    <!-- =========================================================
+         3. ACCESOS DESTACADOS LATERALES
+    ========================================================= -->
     <section class="admin-panel-card" id="destacados">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -687,35 +907,50 @@ $csrfToken = getCsrfToken();
                     </svg>
                 </span>
                 <div>
-                    <h2>Accesos destacados laterales</h2>
-                    <p>Banners secundarios para resaltar servicios clave en la columna lateral del inicio.</p>
+                    <h2><?= $destacadoEditar ? 'Editar acceso destacado lateral' : 'Accesos destacados laterales' ?></h2>
+                    <p><?= $destacadoEditar ? 'Edita el texto, enlace, orden o banner del acceso lateral seleccionado.' : 'Banners secundarios para resaltar servicios clave en la columna lateral del inicio.' ?></p>
                 </div>
             </div>
+            <?php if ($destacadoEditar): ?>
+                <a href="<?= e(urlLocal('admin/inicio_adm.php#destacados')) ?>" class="adm-btn-secondary">Cancelar edición</a>
+            <?php endif; ?>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/inicio_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_destacado">
+            <input type="hidden" name="accion" value="<?= $destacadoEditar ? 'actualizar_destacado' : 'guardar_destacado' ?>">
+            <?php if ($destacadoEditar): ?>
+                <input type="hidden" name="id" value="<?= (int)$destacadoEditar['id'] ?>">
+            <?php endif; ?>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="dest-sub">Subtítulo</label>
-                    <input id="dest-sub" type="text" name="subtitulo" placeholder="Ej: Accede a tu">
+                    <input id="dest-sub" type="text" name="subtitulo" value="<?= e($destacadoEditar ? (string)($destacadoEditar['subtitulo'] ?? '') : '') ?>" placeholder="Ej: Accede a tu">
                 </div>
 
                 <div class="user-field">
                     <label for="dest-tit">Título destacado</label>
-                    <input id="dest-tit" type="text" name="titulo" placeholder="Ej: Portal Paciente">
+                    <input id="dest-tit" type="text" name="titulo" value="<?= e($destacadoEditar ? (string)($destacadoEditar['titulo'] ?? '') : '') ?>" placeholder="Ej: Portal Paciente">
                 </div>
 
                 <div class="user-field">
-                    <label for="dest-img">Imagen del banner</label>
+                    <label for="dest-img"><?= $destacadoEditar ? 'Reemplazar imagen del banner (opcional)' : 'Imagen del banner' ?></label>
+                    <?php if ($destacadoEditar && !empty($destacadoEditar['imagen'])): ?>
+                        <div class="current-thumb-box">
+                            <img src="<?= e(imagenUrl((string)$destacadoEditar['imagen'])) ?>" alt="Banner destacado actual">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen">
+                                <span>Eliminar imagen actual</span>
+                            </label>
+                        </div>
+                    <?php endif; ?>
                     <input id="dest-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field">
                     <label for="dest-enlace">Enlace de redirección</label>
-                    <input id="dest-enlace" type="text" name="enlace" placeholder="Ej: /portal.php">
+                    <input id="dest-enlace" type="text" name="enlace" value="<?= e($destacadoEditar ? (string)($destacadoEditar['enlace'] ?? '') : '') ?>" placeholder="Ej: /portal.php">
                 </div>
             </div>
 
@@ -723,16 +958,21 @@ $csrfToken = getCsrfToken();
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="dest-orden">Orden</label>
-                        <input id="dest-orden" type="number" name="orden" value="0">
+                        <input id="dest-orden" type="number" name="orden" value="<?= $destacadoEditar ? (int)($destacadoEditar['orden'] ?? 0) : 0 ?>">
                     </div>
                     <label class="user-check-toggle" for="dest-activo">
-                        <input id="dest-activo" type="checkbox" name="activo" checked>
+                        <input id="dest-activo" type="checkbox" name="activo" <?= (!$destacadoEditar || (int)($destacadoEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
                         <span>Destacado activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_destacado" value="1" class="adm-btn-primary">Guardar destacado</button>
+                    <?php if ($destacadoEditar): ?>
+                        <a href="<?= e(urlLocal('admin/inicio_adm.php#destacados')) ?>" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_destacado" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <?php else: ?>
+                        <button type="submit" name="guardar_destacado" value="1" class="adm-btn-primary">Guardar destacado</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -743,8 +983,10 @@ $csrfToken = getCsrfToken();
         </div>
 
         <div class="adm-items-grid cols-2">
-            <?php foreach ($destacados as $d): ?>
-                <article class="adm-item-card">
+            <?php foreach ($destacados as $d):
+                $destActivo = (int)($d['activo'] ?? 0) === 1;
+            ?>
+                <article class="adm-item-card <?= ($destacadoEditar && (int)$destacadoEditar['id'] === (int)$d['id']) ? 'is-editing' : '' ?>">
                     <?php if (!empty($d['imagen'])): ?>
                         <div class="adm-item-media is-hero">
                             <img src="<?= e(imagenUrl((string)$d['imagen'])) ?>" alt="<?= e((string)($d['titulo'] ?? '')) ?>">
@@ -752,13 +994,18 @@ $csrfToken = getCsrfToken();
                     <?php endif; ?>
 
                     <div class="adm-item-body">
-                        <?php if (!empty($d['subtitulo'])): ?>
-                            <div class="adm-item-meta">
+                        <div class="adm-item-meta">
+                            <?php if (!empty($d['subtitulo'])): ?>
                                 <span class="adm-meta-accent"><?= e((string)$d['subtitulo']) ?></span>
-                            </div>
-                        <?php endif; ?>
+                                <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <?php endif; ?>
+                            <span class="<?= $destActivo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $destActivo ? 'Activo' : 'Oculto' ?></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <?= (int)($d['orden'] ?? 0) ?></span>
+                        </div>
                         <h3><?= e((string)($d['titulo'] ?? '')) ?></h3>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=destacado&editar=' . (int)$d['id'] . '#destacados')) ?>">Editar</a>
                             <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=destacado&eliminar=' . (int)$d['id'] . '&csrf=' . urlencode($csrfToken))) ?>" onclick="return confirm('¿Eliminar este destacado?');">Eliminar</a>
                         </div>
                     </div>
@@ -767,6 +1014,9 @@ $csrfToken = getCsrfToken();
         </div>
     </section>
 
+    <!-- =========================================================
+         4. NOTICIAS Y NOVEDADES
+    ========================================================= -->
     <section class="admin-panel-card" id="noticias">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -779,65 +1029,83 @@ $csrfToken = getCsrfToken();
                     </svg>
                 </span>
                 <div>
-                    <h2>Noticias y Novedades</h2>
-                    <p>Publicación de comunicados institucionales y avisos de interés comunal.</p>
+                    <h2><?= $noticiaEditar ? 'Editar noticia' : 'Noticias y Novedades' ?></h2>
+                    <p><?= $noticiaEditar ? 'Actualiza el titular, fecha, categoría, contenido o fotografía de la noticia seleccionada.' : 'Publicación de comunicados institucionales y avisos de interés comunal.' ?></p>
                 </div>
             </div>
+            <?php if ($noticiaEditar): ?>
+                <a href="<?= e(urlLocal('admin/inicio_adm.php#noticias')) ?>" class="adm-btn-secondary">Cancelar edición</a>
+            <?php endif; ?>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/inicio_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_noticia">
+            <input type="hidden" name="accion" value="<?= $noticiaEditar ? 'actualizar_noticia' : 'guardar_noticia' ?>">
+            <?php if ($noticiaEditar): ?>
+                <input type="hidden" name="id" value="<?= (int)$noticiaEditar['id'] ?>">
+            <?php endif; ?>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="not-titulo">Título de la noticia</label>
-                    <input id="not-titulo" type="text" name="titulo" required>
+                    <input id="not-titulo" type="text" name="titulo" value="<?= e($noticiaEditar ? (string)($noticiaEditar['titulo'] ?? '') : '') ?>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-fecha">Fecha de publicación</label>
-                    <input id="not-fecha" type="date" name="fecha" value="<?= e(date('Y-m-d')) ?>" required>
+                    <input id="not-fecha" type="date" name="fecha" value="<?= e($noticiaEditar && !empty($noticiaEditar['fecha']) ? (string)$noticiaEditar['fecha'] : date('Y-m-d')) ?>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-categoria">Categoría</label>
-                    <input id="not-categoria" type="text" name="categoria" required>
+                    <input id="not-categoria" type="text" name="categoria" value="<?= e($noticiaEditar ? (string)($noticiaEditar['categoria'] ?? '') : '') ?>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-color">Color de etiqueta</label>
+                    <?php $notColor = $noticiaEditar ? (string)($noticiaEditar['color_tag'] ?? 'primary') : 'primary'; ?>
                     <select id="not-color" name="color_tag">
-                        <option value="primary">Magenta Institucional</option>
-                        <option value="secondary">Rosado Secundario</option>
-                        <option value="tertiary">Azul Marino Profundo</option>
+                        <option value="primary" <?= $notColor === 'primary' ? 'selected' : '' ?>>Magenta Institucional</option>
+                        <option value="secondary" <?= $notColor === 'secondary' ? 'selected' : '' ?>>Rosado Secundario</option>
+                        <option value="tertiary" <?= $notColor === 'tertiary' ? 'selected' : '' ?>>Azul Marino Profundo</option>
                     </select>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="not-resumen">Resumen</label>
-                    <textarea id="not-resumen" name="resumen" rows="2" required></textarea>
+                    <textarea id="not-resumen" name="resumen" rows="2" required><?= e($noticiaEditar ? (string)($noticiaEditar['resumen'] ?? '') : '') ?></textarea>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="not-contenido">Contenido completo</label>
-                    <textarea id="not-contenido" name="contenido" rows="5"></textarea>
+                    <textarea id="not-contenido" name="contenido" rows="5"><?= e($noticiaEditar ? (string)($noticiaEditar['contenido'] ?? '') : '') ?></textarea>
                 </div>
 
                 <div class="user-field span-2">
-                    <label for="not-img">Fotografía de la noticia</label>
-                    <input id="not-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                    <label for="not-img"><?= $noticiaEditar ? 'Reemplazar fotografía de la noticia (opcional)' : 'Fotografía de la noticia' ?></label>
+                    <?php if ($noticiaEditar && !empty($noticiaEditar['imagen'])): ?>
+                        <div class="current-thumb-box">
+                            <img src="<?= e(imagenUrl((string)$noticiaEditar['imagen'])) ?>" alt="Fotografía actual de la noticia">
+                            <span class="field-hint">Dejar vacío para mantener la fotografía actual</span>
+                        </div>
+                    <?php endif; ?>
+                    <input id="not-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" <?= $noticiaEditar ? '' : 'required' ?>>
                 </div>
             </div>
 
             <div class="form-actions-bar">
                 <label class="user-check-toggle" for="not-activo">
-                    <input id="not-activo" type="checkbox" name="activo" checked>
-                    <span>Publicar inmediatamente</span>
+                    <input id="not-activo" type="checkbox" name="activo" <?= (!$noticiaEditar || (int)($noticiaEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
+                    <span><?= $noticiaEditar ? 'Noticia visible y publicada' : 'Publicar inmediatamente' ?></span>
                 </label>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_noticia" value="1" class="adm-btn-primary">Publicar noticia</button>
+                    <?php if ($noticiaEditar): ?>
+                        <a href="<?= e(urlLocal('admin/inicio_adm.php#noticias')) ?>" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_noticia" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <?php else: ?>
+                        <button type="submit" name="guardar_noticia" value="1" class="adm-btn-primary">Publicar noticia</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -848,8 +1116,10 @@ $csrfToken = getCsrfToken();
         </div>
 
         <div class="adm-items-grid">
-            <?php foreach ($noticias as $n): ?>
-                <article class="adm-item-card">
+            <?php foreach ($noticias as $n):
+                $notActivo = (int)($n['activo'] ?? 0) === 1;
+            ?>
+                <article class="adm-item-card <?= ($noticiaEditar && (int)$noticiaEditar['id'] === (int)$n['id']) ? 'is-editing' : '' ?>">
                     <div class="adm-item-media">
                         <img src="<?= e(imagenUrl((string)($n['imagen'] ?? ''))) ?>" alt="<?= e((string)($n['titulo'] ?? '')) ?>">
                     </div>
@@ -860,10 +1130,13 @@ $csrfToken = getCsrfToken();
                                 <span class="adm-meta-sep" aria-hidden="true">·</span>
                                 <span class="adm-meta-accent"><?= e((string)$n['categoria']) ?></span>
                             <?php endif; ?>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span class="<?= $notActivo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $notActivo ? 'Visible' : 'Oculta' ?></span>
                         </div>
                         <h3><?= e((string)($n['titulo'] ?? '')) ?></h3>
                         <p><?= e((string)($n['resumen'] ?? '')) ?></p>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=noticia&editar=' . (int)$n['id'] . '#noticias')) ?>">Editar</a>
                             <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=noticia&eliminar=' . (int)$n['id'] . '&csrf=' . urlencode($csrfToken))) ?>" onclick="return confirm('¿Eliminar esta noticia?');">Eliminar</a>
                         </div>
                     </div>
@@ -872,6 +1145,9 @@ $csrfToken = getCsrfToken();
         </div>
     </section>
 
+    <!-- =========================================================
+         5. INFORMACIÓN DE CONTACTO Y REDES
+    ========================================================= -->
     <section class="admin-panel-card" id="contacto">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -954,6 +1230,9 @@ $csrfToken = getCsrfToken();
         </form>
     </section>
 
+    <!-- =========================================================
+         6. SERVICIOS DESTACADOS
+    ========================================================= -->
     <section class="admin-panel-card" id="servicios">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
@@ -963,30 +1242,45 @@ $csrfToken = getCsrfToken();
                     </svg>
                 </span>
                 <div>
-                    <h2>Servicios Destacados</h2>
-                    <p>Servicios asistenciales visibles en la página principal.</p>
+                    <h2><?= $servicioEditar ? 'Editar servicio destacado' : 'Servicios Destacados' ?></h2>
+                    <p><?= $servicioEditar ? 'Modifica el título, descripción, orden o fotografía del servicio seleccionado.' : 'Servicios asistenciales visibles en la página principal.' ?></p>
                 </div>
             </div>
+            <?php if ($servicioEditar): ?>
+                <a href="<?= e(urlLocal('admin/inicio_adm.php#servicios')) ?>" class="adm-btn-secondary">Cancelar edición</a>
+            <?php endif; ?>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/inicio_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_servicio">
+            <input type="hidden" name="accion" value="<?= $servicioEditar ? 'actualizar_servicio' : 'guardar_servicio' ?>">
+            <?php if ($servicioEditar): ?>
+                <input type="hidden" name="id" value="<?= (int)$servicioEditar['id'] ?>">
+            <?php endif; ?>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="srv-titulo">Título del servicio</label>
-                    <input id="srv-titulo" type="text" name="titulo" required>
+                    <input id="srv-titulo" type="text" name="titulo" value="<?= e($servicioEditar ? (string)($servicioEditar['titulo'] ?? '') : '') ?>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="srv-img">Imagen opcional</label>
+                    <?php if ($servicioEditar && !empty($servicioEditar['imagen'])): ?>
+                        <div class="current-thumb-box">
+                            <img src="<?= e(imagenUrl((string)$servicioEditar['imagen'])) ?>" alt="Imagen actual del servicio">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen">
+                                <span>Eliminar imagen actual</span>
+                            </label>
+                        </div>
+                    <?php endif; ?>
                     <input id="srv-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field span-2">
                     <label for="srv-desc">Descripción</label>
-                    <textarea id="srv-desc" name="descripcion" rows="2" required></textarea>
+                    <textarea id="srv-desc" name="descripcion" rows="2" required><?= e($servicioEditar ? (string)($servicioEditar['descripcion'] ?? '') : '') ?></textarea>
                 </div>
             </div>
 
@@ -994,17 +1288,22 @@ $csrfToken = getCsrfToken();
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="srv-orden">Orden</label>
-                        <input id="srv-orden" type="number" name="orden" value="0">
+                        <input id="srv-orden" type="number" name="orden" value="<?= $servicioEditar ? (int)($servicioEditar['orden'] ?? 0) : 0 ?>">
                     </div>
 
                     <label class="user-check-toggle" for="srv-activo">
-                        <input id="srv-activo" type="checkbox" name="activo" checked>
+                        <input id="srv-activo" type="checkbox" name="activo" <?= (!$servicioEditar || (int)($servicioEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
                         <span>Servicio activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_servicio" value="1" class="adm-btn-primary">Guardar servicio</button>
+                    <?php if ($servicioEditar): ?>
+                        <a href="<?= e(urlLocal('admin/inicio_adm.php#servicios')) ?>" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_servicio" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <?php else: ?>
+                        <button type="submit" name="guardar_servicio" value="1" class="adm-btn-primary">Guardar servicio</button>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -1015,8 +1314,10 @@ $csrfToken = getCsrfToken();
         </div>
 
         <div class="adm-items-grid">
-            <?php foreach ($servicios as $s): ?>
-                <article class="adm-item-card">
+            <?php foreach ($servicios as $s):
+                $srvActivo = (int)($s['activo'] ?? 0) === 1;
+            ?>
+                <article class="adm-item-card <?= ($servicioEditar && (int)$servicioEditar['id'] === (int)$s['id']) ? 'is-editing' : '' ?>">
                     <?php if (!empty($s['imagen'])): ?>
                         <div class="adm-item-media">
                             <img src="<?= e(imagenUrl((string)$s['imagen'])) ?>" alt="<?= e((string)($s['titulo'] ?? '')) ?>">
@@ -1024,9 +1325,15 @@ $csrfToken = getCsrfToken();
                     <?php endif; ?>
 
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<?= $srvActivo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $srvActivo ? 'Activo' : 'Oculto' ?></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <?= (int)($s['orden'] ?? 0) ?></span>
+                        </div>
                         <h3><?= e((string)($s['titulo'] ?? '')) ?></h3>
                         <p><?= e((string)($s['descripcion'] ?? '')) ?></p>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=servicio&editar=' . (int)$s['id'] . '#servicios')) ?>">Editar</a>
                             <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/inicio_adm.php?tipo=servicio&eliminar=' . (int)$s['id'] . '&csrf=' . urlencode($csrfToken))) ?>" onclick="return confirm('¿Eliminar este servicio?');">Eliminar</a>
                         </div>
                     </div>
@@ -1035,6 +1342,9 @@ $csrfToken = getCsrfToken();
         </div>
     </section>
 
+    <!-- =========================================================
+         7. CONFIGURACIÓN INSTAGRAM & FACEBOOK
+    ========================================================= -->
     <section class="admin-panel-card" id="instagram">
         <div class="panel-card-head">
             <div class="panel-card-title-group">

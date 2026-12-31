@@ -48,7 +48,7 @@ function isSafeHttpUrl(?string $url): bool
 /**
  * Normaliza rutas de imágenes locales o remotas bloqueando esquemas inseguros.
  */
-function imagenUrl(?string $ruta): string
+function imagenUrl(?string $ruta, string $fallbackSubdir = ''): string
 {
     $valor = trim((string)($ruta ?? ''));
     if ($valor === '') {
@@ -63,8 +63,14 @@ function imagenUrl(?string $ruta): string
         return isSafeHttpUrl($valor) ? $valor : '';
     }
 
+    if (str_starts_with($valor, '//')) {
+        return '';
+    }
+
+    $valor = str_replace('\\', '/', $valor);
+    $valor = (string)preg_replace('/^(?:\.\/|\.\.\/)+/', '', $valor);
     $valor = ltrim($valor, '/');
-    if (str_contains($valor, '..')) {
+    if ($valor === '' || str_contains($valor, '..')) {
         return '';
     }
 
@@ -76,8 +82,18 @@ function imagenUrl(?string $ruta): string
         return urlLocal('src/' . $valor);
     }
 
+    $idx = strpos($valor, 'img/');
+    if ($idx !== false) {
+        return urlLocal('src/' . substr($valor, $idx));
+    }
+
     if (str_starts_with($valor, 'src/')) {
         return urlLocal($valor);
+    }
+
+    $sub = trim($fallbackSubdir, '/');
+    if ($sub !== '') {
+        return urlLocal('src/img/' . $sub . '/' . basename($valor));
     }
 
     return urlLocal('src/img/' . $valor);

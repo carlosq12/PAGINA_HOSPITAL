@@ -163,39 +163,51 @@
                     </svg>
                 </span>
                 <div>
-                    <h2>Carrusel principal</h2>
-                    <p>Gestione las imágenes deslizantes que se muestran en la cabecera del portal público.</p>
+                    <h2><%= heroEditar ? 'Editar slide del carrusel' : 'Carrusel principal' %></h2>
+                    <p><%= heroEditar ? 'Modifica el título, botón, enlace o reemplaza la imagen del slide seleccionado.' : 'Gestione las imágenes deslizantes que se muestran en la cabecera del portal público.' %></p>
                 </div>
             </div>
+            <% if (heroEditar) { %>
+                <a href="<%= BASE_URL %>/admin/inicio_adm.php#carrusel" class="adm-btn-secondary">Cancelar edición</a>
+            <% } %>
         </div>
 
         <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
-            <input type="hidden" name="accion" value="guardar_hero">
+            <input type="hidden" name="accion" value="<%= heroEditar ? 'actualizar_hero' : 'guardar_hero' %>">
+            <% if (heroEditar) { %>
+                <input type="hidden" name="id" value="<%= heroEditar.id %>">
+            <% } %>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="hero-titulo">Título del slide</label>
-                    <input id="hero-titulo" type="text" name="titulo" placeholder="Ej: Ingrese su solicitud OIRS" required>
+                    <input id="hero-titulo" type="text" name="titulo" value="<%= heroEditar ? heroEditar.titulo : '' %>" placeholder="Ej: Ingrese su solicitud OIRS" required>
                 </div>
 
                 <div class="user-field">
-                    <label for="hero-imagen">Imagen del banner</label>
-                    <input id="hero-imagen" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                    <label for="hero-imagen"><%= heroEditar ? 'Reemplazar imagen del banner (opcional)' : 'Imagen del banner' %></label>
+                    <% if (heroEditar && heroEditar.imagen) { %>
+                        <div class="current-thumb-box">
+                            <img src="<%= imagenUrl(heroEditar.imagen) %>" alt="Banner actual">
+                            <span class="field-hint">Dejar vacío para mantener la imagen actual</span>
+                        </div>
+                    <% } %>
+                    <input id="hero-imagen" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" <%= heroEditar ? '' : 'required' %>>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="hero-subtitulo">Subtítulo / Descripción corta</label>
-                    <textarea id="hero-subtitulo" name="subtitulo" rows="2" placeholder="Escriba aquí la descripción complementaria..."></textarea>
+                    <textarea id="hero-subtitulo" name="subtitulo" rows="2" placeholder="Escriba aquí la descripción complementaria..."><%= heroEditar ? heroEditar.subtitulo : '' %></textarea>
                 </div>
 
                 <div class="user-field">
                     <label for="hero-texto-boton">Texto del botón</label>
-                    <input id="hero-texto-boton" type="text" name="texto_boton" placeholder="Ej: Solicitar Aquí">
+                    <input id="hero-texto-boton" type="text" name="texto_boton" value="<%= heroEditar ? heroEditar.texto_boton : '' %>" placeholder="Ej: Solicitar Aquí">
                 </div>
 
                 <div class="user-field">
                     <label for="hero-enlace-boton">Enlace de redirección</label>
-                    <input id="hero-enlace-boton" type="text" name="enlace_boton" placeholder="Ej: /oirs.php o https://...">
+                    <input id="hero-enlace-boton" type="text" name="enlace_boton" value="<%= heroEditar ? heroEditar.enlace_boton : '' %>" placeholder="Ej: /oirs.php o https://...">
                 </div>
             </div>
 
@@ -203,16 +215,21 @@
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="hero-orden">Orden</label>
-                        <input id="hero-orden" type="number" name="orden" value="0">
+                        <input id="hero-orden" type="number" name="orden" value="<%= heroEditar ? heroEditar.orden : 0 %>">
                     </div>
                     <label class="user-check-toggle" for="hero-activo">
-                        <input id="hero-activo" type="checkbox" name="activo" checked>
+                        <input id="hero-activo" type="checkbox" name="activo" <%= (!heroEditar || Number(heroEditar.activo) === 1) ? 'checked' : '' %>>
                         <span>Slide activo y visible</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_hero" value="1" class="adm-btn-primary">Guardar slide</button>
+                    <% if (heroEditar) { %>
+                        <a href="<%= BASE_URL %>/admin/inicio_adm.php#carrusel" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_hero" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <% } else { %>
+                        <button type="submit" name="guardar_hero" value="1" class="adm-btn-primary">Guardar slide</button>
+                    <% } %>
                 </div>
             </div>
         </form>
@@ -223,17 +240,23 @@
         </div>
 
         <div class="adm-items-grid cols-2">
-            <% heroes.forEach((h) => { %>
-                <article class="adm-item-card">
+            <% heroes.forEach((h) => { const heroActivo = Number(h.activo) === 1; %>
+                <article class="adm-item-card <%= (heroEditar && heroEditar.id === h.id) ? 'is-editing' : '' %>">
                     <div class="adm-item-media is-hero">
                         <img src="<%= imagenUrl(h.imagen) %>" alt="<%= h.titulo %>">
                     </div>
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<%= heroActivo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= heroActivo ? 'Activo' : 'Oculto' %></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <%= h.orden %></span>
+                        </div>
                         <h3><%= h.titulo %></h3>
                         <% if (h.subtitulo) { %>
                             <p><%= h.subtitulo %></p>
                         <% } %>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=hero&editar=<%= h.id %>#carrusel">Editar</a>
                             <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=hero&eliminar=<%= h.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
                         </div>
                     </div>
@@ -251,39 +274,54 @@
                     </svg>
                 </span>
                 <div>
-                    <h2>Accesos rápidos</h2>
-                    <p>Accesos principales situados en la portada central del sitio público.</p>
+                    <h2><%= accesoEditar ? 'Editar acceso rápido' : 'Accesos rápidos' %></h2>
+                    <p><%= accesoEditar ? 'Actualiza el título, ícono, enlace o imagen del acceso seleccionado.' : 'Accesos principales situados en la portada central del sitio público.' %></p>
                 </div>
             </div>
+            <% if (accesoEditar) { %>
+                <a href="<%= BASE_URL %>/admin/inicio_adm.php#accesos" class="adm-btn-secondary">Cancelar edición</a>
+            <% } %>
         </div>
 
         <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
-            <input type="hidden" name="accion" value="guardar_acceso">
+            <input type="hidden" name="accion" value="<%= accesoEditar ? 'actualizar_acceso' : 'guardar_acceso' %>">
+            <% if (accesoEditar) { %>
+                <input type="hidden" name="id" value="<%= accesoEditar.id %>">
+            <% } %>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="acc-titulo">Título del acceso</label>
-                    <input id="acc-titulo" type="text" name="titulo" placeholder="Ej: Reserva de Horas">
+                    <input id="acc-titulo" type="text" name="titulo" value="<%= accesoEditar ? accesoEditar.titulo : '' %>" placeholder="Ej: Reserva de Horas" required>
                 </div>
 
                 <div class="user-field">
                     <label for="acc-icono">Ícono representativo</label>
-                    <input id="acc-icono" type="text" name="icono" placeholder="Ej: 📅">
+                    <input id="acc-icono" type="text" name="icono" value="<%= accesoEditar ? accesoEditar.icono : '' %>" placeholder="Ej: 📅">
                 </div>
 
                 <div class="user-field span-2">
                     <label for="acc-desc">Descripción corta del servicio</label>
-                    <textarea id="acc-desc" name="descripcion" rows="2" placeholder="Breve texto descriptivo..."></textarea>
+                    <textarea id="acc-desc" name="descripcion" rows="2" placeholder="Breve texto descriptivo..."><%= accesoEditar ? accesoEditar.descripcion : '' %></textarea>
                 </div>
 
                 <div class="user-field">
                     <label for="acc-img">Imagen opcional</label>
+                    <% if (accesoEditar && accesoEditar.imagen) { %>
+                        <div class="current-thumb-box">
+                            <img src="<%= imagenUrl(accesoEditar.imagen) %>" alt="Imagen actual">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen" value="1">
+                                <span>Quitar imagen actual</span>
+                            </label>
+                        </div>
+                    <% } %>
                     <input id="acc-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field">
                     <label for="acc-enlace">Enlace destino</label>
-                    <input id="acc-enlace" type="text" name="enlace" placeholder="Ej: /reserva.php">
+                    <input id="acc-enlace" type="text" name="enlace" value="<%= accesoEditar ? accesoEditar.enlace : '' %>" placeholder="Ej: /reserva.php">
                 </div>
             </div>
 
@@ -291,16 +329,21 @@
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="acc-orden">Orden</label>
-                        <input id="acc-orden" type="number" name="orden" value="0">
+                        <input id="acc-orden" type="number" name="orden" value="<%= accesoEditar ? accesoEditar.orden : 0 %>">
                     </div>
                     <label class="user-check-toggle" for="acc-activo">
-                        <input id="acc-activo" type="checkbox" name="activo" checked>
+                        <input id="acc-activo" type="checkbox" name="activo" <%= (!accesoEditar || Number(accesoEditar.activo) === 1) ? 'checked' : '' %>>
                         <span>Acceso activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_acceso" value="1" class="adm-btn-primary">Guardar acceso</button>
+                    <% if (accesoEditar) { %>
+                        <a href="<%= BASE_URL %>/admin/inicio_adm.php#accesos" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_acceso" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <% } else { %>
+                        <button type="submit" name="guardar_acceso" value="1" class="adm-btn-primary">Guardar acceso</button>
+                    <% } %>
                 </div>
             </div>
         </form>
@@ -311,8 +354,8 @@
         </div>
 
         <div class="adm-items-grid">
-            <% accesos.forEach((a) => { %>
-                <article class="adm-item-card">
+            <% accesos.forEach((a) => { const accActivo = Number(a.activo) === 1; %>
+                <article class="adm-item-card <%= (accesoEditar && accesoEditar.id === a.id) ? 'is-editing' : '' %>">
                     <% if (a.imagen) { %>
                         <div class="adm-item-media">
                             <img src="<%= imagenUrl(a.imagen) %>" alt="<%= a.titulo %>">
@@ -324,11 +367,17 @@
                     <% } %>
 
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<%= accActivo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= accActivo ? 'Activo' : 'Oculto' %></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <%= a.orden %></span>
+                        </div>
                         <h3><%= a.titulo %></h3>
                         <% if (a.descripcion) { %>
                             <p><%= a.descripcion %></p>
                         <% } %>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=acceso&editar=<%= a.id %>#accesos">Editar</a>
                             <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=acceso&eliminar=<%= a.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
                         </div>
                     </div>
@@ -346,34 +395,49 @@
                     </svg>
                 </span>
                 <div>
-                    <h2>Accesos destacados laterales</h2>
-                    <p>Banners secundarios para resaltar servicios clave en la columna lateral del inicio.</p>
+                    <h2><%= destacadoEditar ? 'Editar acceso destacado lateral' : 'Accesos destacados laterales' %></h2>
+                    <p><%= destacadoEditar ? 'Modifica el subtítulo, título, enlace o imagen del banner lateral.' : 'Banners secundarios para resaltar servicios clave en la columna lateral del inicio.' %></p>
                 </div>
             </div>
+            <% if (destacadoEditar) { %>
+                <a href="<%= BASE_URL %>/admin/inicio_adm.php#destacados" class="adm-btn-secondary">Cancelar edición</a>
+            <% } %>
         </div>
 
         <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
-            <input type="hidden" name="accion" value="guardar_destacado">
+            <input type="hidden" name="accion" value="<%= destacadoEditar ? 'actualizar_destacado' : 'guardar_destacado' %>">
+            <% if (destacadoEditar) { %>
+                <input type="hidden" name="id" value="<%= destacadoEditar.id %>">
+            <% } %>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="dest-sub">Subtítulo</label>
-                    <input id="dest-sub" type="text" name="subtitulo" placeholder="Ej: Accede a tu">
+                    <input id="dest-sub" type="text" name="subtitulo" value="<%= destacadoEditar ? destacadoEditar.subtitulo : '' %>" placeholder="Ej: Accede a tu">
                 </div>
 
                 <div class="user-field">
                     <label for="dest-tit">Título destacado</label>
-                    <input id="dest-tit" type="text" name="titulo" placeholder="Ej: Portal Paciente">
+                    <input id="dest-tit" type="text" name="titulo" value="<%= destacadoEditar ? destacadoEditar.titulo : '' %>" placeholder="Ej: Portal Paciente" required>
                 </div>
 
                 <div class="user-field">
-                    <label for="dest-img">Imagen del banner</label>
+                    <label for="dest-img"><%= destacadoEditar ? 'Reemplazar imagen del banner (opcional)' : 'Imagen del banner' %></label>
+                    <% if (destacadoEditar && destacadoEditar.imagen) { %>
+                        <div class="current-thumb-box">
+                            <img src="<%= imagenUrl(destacadoEditar.imagen) %>" alt="Banner actual">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen" value="1">
+                                <span>Quitar imagen actual</span>
+                            </label>
+                        </div>
+                    <% } %>
                     <input id="dest-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field">
                     <label for="dest-enlace">Enlace de redirección</label>
-                    <input id="dest-enlace" type="text" name="enlace" placeholder="Ej: /portal.php">
+                    <input id="dest-enlace" type="text" name="enlace" value="<%= destacadoEditar ? destacadoEditar.enlace : '' %>" placeholder="Ej: /portal.php">
                 </div>
             </div>
 
@@ -381,16 +445,21 @@
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="dest-orden">Orden</label>
-                        <input id="dest-orden" type="number" name="orden" value="0">
+                        <input id="dest-orden" type="number" name="orden" value="<%= destacadoEditar ? destacadoEditar.orden : 0 %>">
                     </div>
                     <label class="user-check-toggle" for="dest-activo">
-                        <input id="dest-activo" type="checkbox" name="activo" checked>
+                        <input id="dest-activo" type="checkbox" name="activo" <%= (!destacadoEditar || Number(destacadoEditar.activo) === 1) ? 'checked' : '' %>>
                         <span>Destacado activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_destacado" value="1" class="adm-btn-primary">Guardar destacado</button>
+                    <% if (destacadoEditar) { %>
+                        <a href="<%= BASE_URL %>/admin/inicio_adm.php#destacados" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_destacado" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <% } else { %>
+                        <button type="submit" name="guardar_destacado" value="1" class="adm-btn-primary">Guardar destacado</button>
+                    <% } %>
                 </div>
             </div>
         </form>
@@ -401,8 +470,8 @@
         </div>
 
         <div class="adm-items-grid cols-2">
-            <% destacados.forEach((d) => { %>
-                <article class="adm-item-card">
+            <% destacados.forEach((d) => { const destActivo = Number(d.activo) === 1; %>
+                <article class="adm-item-card <%= (destacadoEditar && destacadoEditar.id === d.id) ? 'is-editing' : '' %>">
                     <% if (d.imagen) { %>
                         <div class="adm-item-media is-hero">
                             <img src="<%= imagenUrl(d.imagen) %>" alt="<%= d.titulo %>">
@@ -410,13 +479,18 @@
                     <% } %>
 
                     <div class="adm-item-body">
-                        <% if (d.subtitulo) { %>
-                            <div class="adm-item-meta">
+                        <div class="adm-item-meta">
+                            <span class="<%= destActivo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= destActivo ? 'Activo' : 'Oculto' %></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <%= d.orden %></span>
+                            <% if (d.subtitulo) { %>
+                                <span class="adm-meta-sep" aria-hidden="true">·</span>
                                 <span class="adm-meta-accent"><%= d.subtitulo %></span>
-                            </div>
-                        <% } %>
+                            <% } %>
+                        </div>
                         <h3><%= d.titulo %></h3>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=destacado&editar=<%= d.id %>#destacados">Editar</a>
                             <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=destacado&eliminar=<%= d.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
                         </div>
                     </div>
@@ -437,64 +511,82 @@
                     </svg>
                 </span>
                 <div>
-                    <h2>Noticias y Novedades</h2>
-                    <p>Publicación de comunicados institucionales y avisos de interés comunal.</p>
+                    <h2><%= noticiaEditar ? 'Editar noticia publicada' : 'Noticias y Novedades' %></h2>
+                    <p><%= noticiaEditar ? 'Actualiza el texto, fecha, categoría o fotografía de la noticia seleccionada.' : 'Publicación de comunicados institucionales y avisos de interés comunal.' %></p>
                 </div>
             </div>
+            <% if (noticiaEditar) { %>
+                <a href="<%= BASE_URL %>/admin/inicio_adm.php#noticias" class="adm-btn-secondary">Cancelar edición</a>
+            <% } %>
         </div>
 
         <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
-            <input type="hidden" name="accion" value="guardar_noticia">
+            <input type="hidden" name="accion" value="<%= noticiaEditar ? 'actualizar_noticia' : 'guardar_noticia' %>">
+            <% if (noticiaEditar) { %>
+                <input type="hidden" name="id" value="<%= noticiaEditar.id %>">
+            <% } %>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="not-titulo">Título de la noticia</label>
-                    <input id="not-titulo" type="text" name="titulo" required>
+                    <input id="not-titulo" type="text" name="titulo" value="<%= noticiaEditar ? noticiaEditar.titulo : '' %>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-fecha">Fecha de publicación</label>
-                    <input id="not-fecha" type="date" name="fecha" required>
+                    <input id="not-fecha" type="date" name="fecha" value="<%= noticiaEditar ? noticiaEditar.fecha : '' %>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-categoria">Categoría</label>
-                    <input id="not-categoria" type="text" name="categoria" required>
+                    <input id="not-categoria" type="text" name="categoria" value="<%= noticiaEditar ? noticiaEditar.categoria : '' %>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="not-color">Color de etiqueta</label>
+                    <% const notColor = noticiaEditar ? noticiaEditar.color_tag : 'primary'; %>
                     <select id="not-color" name="color_tag">
-                        <option value="primary">Magenta Institucional</option>
-                        <option value="secondary">Rosado Secundario</option>
-                        <option value="tertiary">Azul Marino Profundo</option>
+                        <option value="primary" <%= notColor === 'primary' ? 'selected' : '' %>>Magenta Institucional</option>
+                        <option value="secondary" <%= notColor === 'secondary' ? 'selected' : '' %>>Rosado Secundario</option>
+                        <option value="tertiary" <%= notColor === 'tertiary' ? 'selected' : '' %>>Azul Marino Profundo</option>
                     </select>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="not-resumen">Resumen</label>
-                    <textarea id="not-resumen" name="resumen" rows="2" required></textarea>
+                    <textarea id="not-resumen" name="resumen" rows="2" required><%= noticiaEditar ? noticiaEditar.resumen : '' %></textarea>
                 </div>
 
                 <div class="user-field span-2">
                     <label for="not-contenido">Contenido completo</label>
-                    <textarea id="not-contenido" name="contenido" rows="5"></textarea>
+                    <textarea id="not-contenido" name="contenido" rows="5"><%= noticiaEditar ? noticiaEditar.contenido : '' %></textarea>
                 </div>
 
                 <div class="user-field span-2">
-                    <label for="not-img">Fotografía de la noticia</label>
-                    <input id="not-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                    <label for="not-img"><%= noticiaEditar ? 'Reemplazar fotografía de la noticia (opcional)' : 'Fotografía de la noticia' %></label>
+                    <% if (noticiaEditar && noticiaEditar.imagen) { %>
+                        <div class="current-thumb-box">
+                            <img src="<%= imagenUrl(noticiaEditar.imagen) %>" alt="Fotografía actual">
+                            <span class="field-hint">Dejar vacío para mantener la fotografía actual</span>
+                        </div>
+                    <% } %>
+                    <input id="not-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" <%= noticiaEditar ? '' : 'required' %>>
                 </div>
             </div>
 
             <div class="form-actions-bar">
                 <label class="user-check-toggle" for="not-activo">
-                    <input id="not-activo" type="checkbox" name="activo" checked>
-                    <span>Publicar inmediatamente</span>
+                    <input id="not-activo" type="checkbox" name="activo" <%= (!noticiaEditar || Number(noticiaEditar.activo) === 1) ? 'checked' : '' %>>
+                    <span><%= noticiaEditar ? 'Noticia publicada y visible' : 'Publicar inmediatamente' %></span>
                 </label>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_noticia" value="1" class="adm-btn-primary">Publicar noticia</button>
+                    <% if (noticiaEditar) { %>
+                        <a href="<%= BASE_URL %>/admin/inicio_adm.php#noticias" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_noticia" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <% } else { %>
+                        <button type="submit" name="guardar_noticia" value="1" class="adm-btn-primary">Publicar noticia</button>
+                    <% } %>
                 </div>
             </div>
         </form>
@@ -505,13 +597,15 @@
         </div>
 
         <div class="adm-items-grid">
-            <% noticias.forEach((n) => { %>
-                <article class="adm-item-card">
+            <% noticias.forEach((n) => { const notActiva = Number(n.activo) === 1; %>
+                <article class="adm-item-card <%= (noticiaEditar && noticiaEditar.id === n.id) ? 'is-editing' : '' %>">
                     <div class="adm-item-media">
                         <img src="<%= imagenUrl(n.imagen) %>" alt="<%= n.titulo %>">
                     </div>
                     <div class="adm-item-body">
                         <div class="adm-item-meta">
+                            <span class="<%= notActiva ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= notActiva ? 'Publicada' : 'Oculta' %></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
                             <span><%= n.fecha %></span>
                             <% if (n.categoria) { %>
                                 <span class="adm-meta-sep" aria-hidden="true">·</span>
@@ -521,6 +615,7 @@
                         <h3><%= n.titulo %></h3>
                         <p><%= n.resumen %></p>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=noticia&editar=<%= n.id %>#noticias">Editar</a>
                             <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=noticia&eliminar=<%= n.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
                         </div>
                     </div>
@@ -618,29 +713,44 @@
                     </svg>
                 </span>
                 <div>
-                    <h2>Servicios Destacados</h2>
-                    <p>Servicios asistenciales visibles en la página principal.</p>
+                    <h2><%= servicioEditar ? 'Editar servicio destacado' : 'Servicios Destacados' %></h2>
+                    <p><%= servicioEditar ? 'Actualiza el título, descripción, orden o imagen del servicio seleccionado.' : 'Servicios asistenciales visibles en la página principal.' %></p>
                 </div>
             </div>
+            <% if (servicioEditar) { %>
+                <a href="<%= BASE_URL %>/admin/inicio_adm.php#servicios" class="adm-btn-secondary">Cancelar edición</a>
+            <% } %>
         </div>
 
         <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
-            <input type="hidden" name="accion" value="guardar_servicio">
+            <input type="hidden" name="accion" value="<%= servicioEditar ? 'actualizar_servicio' : 'guardar_servicio' %>">
+            <% if (servicioEditar) { %>
+                <input type="hidden" name="id" value="<%= servicioEditar.id %>">
+            <% } %>
 
             <div class="user-form-grid">
                 <div class="user-field">
                     <label for="srv-titulo">Título del servicio</label>
-                    <input id="srv-titulo" type="text" name="titulo" required>
+                    <input id="srv-titulo" type="text" name="titulo" value="<%= servicioEditar ? servicioEditar.titulo : '' %>" required>
                 </div>
 
                 <div class="user-field">
                     <label for="srv-img">Imagen opcional</label>
+                    <% if (servicioEditar && servicioEditar.imagen) { %>
+                        <div class="current-thumb-box">
+                            <img src="<%= imagenUrl(servicioEditar.imagen) %>" alt="Imagen actual">
+                            <label class="user-check-toggle">
+                                <input type="checkbox" name="eliminar_imagen" value="1">
+                                <span>Quitar imagen actual</span>
+                            </label>
+                        </div>
+                    <% } %>
                     <input id="srv-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
                 </div>
 
                 <div class="user-field span-2">
                     <label for="srv-desc">Descripción</label>
-                    <textarea id="srv-desc" name="descripcion" rows="2" required></textarea>
+                    <textarea id="srv-desc" name="descripcion" rows="2" required><%= servicioEditar ? servicioEditar.descripcion : '' %></textarea>
                 </div>
             </div>
 
@@ -648,17 +758,22 @@
                 <div class="form-actions-left">
                     <div class="inline-field-group">
                         <label for="srv-orden">Orden</label>
-                        <input id="srv-orden" type="number" name="orden" value="0">
+                        <input id="srv-orden" type="number" name="orden" value="<%= servicioEditar ? servicioEditar.orden : 0 %>">
                     </div>
 
                     <label class="user-check-toggle" for="srv-activo">
-                        <input id="srv-activo" type="checkbox" name="activo" checked>
+                        <input id="srv-activo" type="checkbox" name="activo" <%= (!servicioEditar || Number(servicioEditar.activo) === 1) ? 'checked' : '' %>>
                         <span>Servicio activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_servicio" value="1" class="adm-btn-primary">Guardar servicio</button>
+                    <% if (servicioEditar) { %>
+                        <a href="<%= BASE_URL %>/admin/inicio_adm.php#servicios" class="adm-btn-secondary">Cancelar</a>
+                        <button type="submit" name="actualizar_servicio" value="1" class="adm-btn-primary">Guardar cambios</button>
+                    <% } else { %>
+                        <button type="submit" name="guardar_servicio" value="1" class="adm-btn-primary">Guardar servicio</button>
+                    <% } %>
                 </div>
             </div>
         </form>
@@ -669,8 +784,8 @@
         </div>
 
         <div class="adm-items-grid">
-            <% servicios.forEach((s) => { %>
-                <article class="adm-item-card">
+            <% servicios.forEach((s) => { const srvActivo = Number(s.activo) === 1; %>
+                <article class="adm-item-card <%= (servicioEditar && servicioEditar.id === s.id) ? 'is-editing' : '' %>">
                     <% if (s.imagen) { %>
                         <div class="adm-item-media">
                             <img src="<%= imagenUrl(s.imagen) %>" alt="<%= s.titulo %>">
@@ -678,9 +793,15 @@
                     <% } %>
 
                     <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span class="<%= srvActivo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= srvActivo ? 'Activo' : 'Oculto' %></span>
+                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                            <span>Orden <%= s.orden %></span>
+                        </div>
                         <h3><%= s.titulo %></h3>
                         <p><%= s.descripcion %></p>
                         <div class="adm-item-actions">
+                            <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=servicio&editar=<%= s.id %>#servicios">Editar</a>
                             <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=servicio&eliminar=<%= s.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
                         </div>
                     </div>
