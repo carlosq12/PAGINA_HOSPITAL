@@ -23,10 +23,12 @@ return [
     'DB_USER' => '',
     'DB_PASS' => '',
 
-    // Credenciales OAuth 2.0 / OpenID Connect de ClaveÚnica
+    // Credenciales OAuth 2.0 / OpenID Connect de ClaveÚnica.
+    // Si ya tienes el archivo ../private/claveunica_secrets.php en cPanel, se lee automáticamente
+    // y puedes dejar CLAVEUNICA_CLIENT_ID y CLAVEUNICA_CLIENT_SECRET vacíos aquí.
+    'CLAVEUNICA_SECRETS_FILE' => '',
     'CLAVEUNICA_CLIENT_ID' => '',
     'CLAVEUNICA_CLIENT_SECRET' => '',
     // Debe coincidir exactamente con la URI registrada en ClaveÚnica:
-    // Ejemplo: 'https://www.hospitaldecurepto.cl/claveunica_callback.php'
-    'CLAVEUNICA_REDIRECT_URI' => '',
+    'CLAVEUNICA_REDIRECT_URI' => 'https://hospitaldecurepto.gob.cl/claveunica_callback.php',
 ];

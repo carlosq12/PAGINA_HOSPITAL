@@ -68,14 +68,34 @@ if (!defined('DB_PASS')) {
     define('DB_PASS', app_env('DB_PASS', ''));
 }
 
+$cuSecrets = [];
+$cuSecretsPath = app_env('CLAVEUNICA_SECRETS_FILE', '');
+if ($cuSecretsPath === '') {
+    $candidate = dirname(APP_ROOT) . '/private/claveunica_secrets.php';
+    if (is_file($candidate)) {
+        $cuSecretsPath = $candidate;
+    }
+}
+if ($cuSecretsPath !== '' && is_file($cuSecretsPath)) {
+    $loadedSecrets = require $cuSecretsPath;
+    if (is_array($loadedSecrets)) {
+        $cuSecrets = $loadedSecrets;
+    }
+}
+
 if (!defined('CLAVEUNICA_CLIENT_ID')) {
-    define('CLAVEUNICA_CLIENT_ID', app_env('CLAVEUNICA_CLIENT_ID', ''));
+    define('CLAVEUNICA_CLIENT_ID', app_env('CLAVEUNICA_CLIENT_ID', trim((string)($cuSecrets['client_id'] ?? ''))));
 }
 if (!defined('CLAVEUNICA_CLIENT_SECRET')) {
-    define('CLAVEUNICA_CLIENT_SECRET', app_env('CLAVEUNICA_CLIENT_SECRET', ''));
+    define('CLAVEUNICA_CLIENT_SECRET', app_env('CLAVEUNICA_CLIENT_SECRET', trim((string)($cuSecrets['client_secret'] ?? ''))));
 }
 if (!defined('CLAVEUNICA_REDIRECT_URI')) {
-    define('CLAVEUNICA_REDIRECT_URI', app_env('CLAVEUNICA_REDIRECT_URI', ''));
+    $redirectUri = app_env('CLAVEUNICA_REDIRECT_URI', '');
+    if ($redirectUri === '' && !empty($_SERVER['HTTP_HOST'])) {
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $redirectUri = $scheme . '://' . (string)$_SERVER['HTTP_HOST'] . BASE_URL . '/claveunica_callback.php';
+    }
+    define('CLAVEUNICA_REDIRECT_URI', $redirectUri);
 }
 
 date_default_timezone_set('America/Santiago');

@@ -24,5 +24,5 @@ $params = http_build_query([
     'state' => $state,
 ], '', '&', PHP_QUERY_RFC3986);
 
-header('Location: https://accounts.claveunica.gob.cl/openid/authorize?' . $params);
+header('Location: https://accounts.claveunica.gob.cl/openid/authorize/?' . $params);
 exit;
