@@ -8,10 +8,18 @@ if (!defined('APP_ROOT')) {
 $localConfigFile = __DIR__ . '/config.local.php';
 $localConfig = [];
 
+$privateDbFile = dirname(APP_ROOT) . '/private/db_secrets.php';
+if (is_file($privateDbFile)) {
+    $loadedPrivateDb = require $privateDbFile;
+    if (is_array($loadedPrivateDb)) {
+        $localConfig = array_merge($localConfig, $loadedPrivateDb);
+    }
+}
+
 if (is_file($localConfigFile)) {
     $loaded = require $localConfigFile;
     if (is_array($loaded)) {
-        $localConfig = $loaded;
+        $localConfig = array_merge($localConfig, $loaded);
     }
 }
 

@@ -15,6 +15,25 @@ function db(): PDO
     }
 
     if (DB_NAME === '' || DB_USER === '') {
+        $legacyDb = __DIR__ . '/db.php';
+        if (is_file($legacyDb)) {
+            $pdoLegacy = null;
+            (static function (string $file) use (&$pdoLegacy): void {
+                require $file;
+                if (isset($pdo) && $pdo instanceof PDO) {
+                    $pdoLegacy = $pdo;
+                }
+            })($legacyDb);
+
+            if ($pdoLegacy instanceof PDO) {
+                $pdoLegacy->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $pdoLegacy->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+                $pdoLegacy->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+                $pdo = $pdoLegacy;
+                return $pdo;
+            }
+        }
+
         http_response_code(503);
         header('Content-Type: text/html; charset=UTF-8');
         echo '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Configuración pendiente - Hospital de Curepto</title></head>'
