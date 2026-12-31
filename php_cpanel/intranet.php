@@ -14,12 +14,24 @@ $nombreUsuario = mb_convert_case((string)($user['nombre'] ?: $user['usuario'] ?:
 $runUsuario = (string)($user['rut'] ?: 'No registrado');
 $fechaActual = date('d/m/Y');
 
-$accesosRapidos = $pdo->query('SELECT id, titulo, descripcion, icono, imagen, enlace, orden, activo FROM intranet_accesos_rapidos WHERE activo = 1 ORDER BY orden ASC, id DESC')->fetchAll();
+$accesosRapidos = [];
+try {
+    $accesosRapidos = $pdo->query('SELECT id, titulo, descripcion, icono, imagen, enlace, orden, activo FROM intranet_accesos_rapidos WHERE activo = 1 ORDER BY orden ASC, id DESC')->fetchAll();
+} catch (Throwable $e) {
+    $accesosRapidos = [];
+}
+
+$modulos = [];
+try {
+    $modulos = $pdo->query('SELECT id, titulo, descripcion, icono, imagen, enlace, orden, activo FROM intranet_modulos WHERE activo = 1 ORDER BY orden ASC, id DESC')->fetchAll();
+} catch (Throwable $e) {
+    $modulos = [];
+}
 
 $documentos = [];
 try {
     $documentos = $pdo->query("SELECT id, titulo, descripcion, categoria, archivo, nombre_original, formato, tamano, DATE_FORMAT(fecha_actualizacion, '%Y-%m-%d') AS fecha_actualizacion, orden, activo FROM intranet_documentos WHERE activo = 1 ORDER BY orden ASC, id DESC")->fetchAll();
-} catch (Throwable) {
+} catch (Throwable $e) {
     $documentos = [];
 }
 
@@ -42,7 +54,7 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
 
     <link rel="stylesheet" href="<?= e(urlLocal('src/css/hospital.css')) ?>">
     <link rel="stylesheet" href="<?= e(urlLocal('src/css/intranet.css')) ?>">
-    <link rel="stylesheet" href="<?= e(urlLocal('src/css/intranet_modern.css')) ?>">
+    <link rel="stylesheet" href="<?= e(urlLocal('src/css/intranet_modern.css?v=2')) ?>">
     <link rel="stylesheet" href="<?= e(urlLocal('src/css/responsive.css')) ?>">
 </head>
 
@@ -58,6 +70,9 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
 
         <nav class="intranet-desktop-links" aria-label="Navegación de Intranet">
             <a href="<?= e(urlLocal('intranet.php')) ?>">Inicio</a>
+            <?php if (!empty($modulos)): ?>
+                <a href="#modulos">Módulos y Sistemas</a>
+            <?php endif; ?>
             <a href="#documentos">Documentos</a>
             <a href="<?= e(urlLocal('campus.php')) ?>">Campus Virtual</a>
         </nav>
@@ -81,6 +96,9 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
 
         <nav class="intranet-mobile-drawer" id="intranetMobileDrawer">
             <a href="<?= e(urlLocal('intranet.php')) ?>">Inicio Intranet</a>
+            <?php if (!empty($modulos)): ?>
+                <a href="#modulos">Módulos y Sistemas</a>
+            <?php endif; ?>
             <a href="#documentos">Documentos y formatos</a>
             <a href="<?= e(urlLocal('campus.php')) ?>">Campus Virtual</a>
             <a href="<?= e(urlLocal('logout.php')) ?>" class="drawer-danger">Cerrar sesión</a>
@@ -133,7 +151,9 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
                          class="featured-img">
                 <?php else: ?>
                     <span class="featured-icon-box" aria-hidden="true">
-                        <?php if (str_contains($accKey, 'campus') || str_contains($accKey, 'curso') || str_contains($accKey, 'capacit')): ?>
+                        <?php if (!empty($acceso['icono'])): ?>
+                            <?= e((string)$acceso['icono']) ?>
+                        <?php elseif (str_contains($accKey, 'campus') || str_contains($accKey, 'curso') || str_contains($accKey, 'capacit')): ?>
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                         <?php elseif (str_contains($accKey, 'correo') || str_contains($accKey, 'mail')): ?>
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -152,6 +172,61 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
 
             </a>
         <?php endforeach; ?>
+
+    </section>
+    <?php endif; ?>
+
+    <?php if (!empty($modulos)): ?>
+    <section class="container intranet-layout" id="modulos" aria-label="Módulos y sistemas internos">
+
+        <div class="section-title">
+            <div>
+                <h2>Módulos y Sistemas Internos</h2>
+                <p>Plataformas, aplicaciones y herramientas institucionales para funcionarios del Hospital de Curepto.</p>
+            </div>
+            <span class="section-meta"><?= count($modulos) ?> <?= count($modulos) === 1 ? 'módulo' : 'módulos' ?></span>
+        </div>
+
+        <div class="intranet-grid">
+            <?php foreach ($modulos as $mod):
+                $hrefMod = enlaceUrl($mod['enlace'] ?? '#');
+                $isExtMod = str_starts_with($hrefMod, 'http');
+            ?>
+                <a href="<?= e($hrefMod) ?>"
+                   <?= $isExtMod ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
+                   class="intranet-card<?= !empty($mod['imagen']) ? ' has-image' : '' ?>">
+
+                    <?php if (!empty($mod['imagen'])): ?>
+                        <div class="intranet-card-media">
+                            <img src="<?= e(imagenUrl($mod['imagen'])) ?>"
+                                 alt="<?= e($mod['titulo'] ?: 'Módulo') ?>"
+                                 class="module-img">
+                        </div>
+                        <?php if (!empty($mod['titulo']) || !empty($mod['descripcion'])): ?>
+                            <div class="intranet-card-body">
+                                <?php if (!empty($mod['titulo'])): ?>
+                                    <h3><?= e((string)$mod['titulo']) ?></h3>
+                                <?php endif; ?>
+                                <?php if (!empty($mod['descripcion'])): ?>
+                                    <p><?= e((string)$mod['descripcion']) ?></p>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <div class="intranet-card-icon" aria-hidden="true">
+                            <?= e($mod['icono'] ?: '🏥') ?>
+                        </div>
+                        <div class="intranet-card-body">
+                            <h3><?= e($mod['titulo'] ?: 'Módulo') ?></h3>
+                            <?php if (!empty($mod['descripcion'])): ?>
+                                <p><?= e((string)$mod['descripcion']) ?></p>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
+                </a>
+            <?php endforeach; ?>
+        </div>
 
     </section>
     <?php endif; ?>
@@ -194,13 +269,16 @@ sort($categoriasDocumentos, SORT_NATURAL | SORT_FLAG_CASE);
             <div class="docs-panel" id="docsList">
                 <?php foreach ($documentos as $doc):
                     $fmt = strtoupper((string)($doc['formato'] ?: 'DOC'));
-                    $fmtClass = match (true) {
-                        $fmt === 'PDF' => 'fmt-pdf',
-                        in_array($fmt, ['DOC', 'DOCX', 'ODT', 'RTF'], true) => 'fmt-word',
-                        in_array($fmt, ['XLS', 'XLSX', 'CSV', 'ODS'], true) => 'fmt-sheet',
-                        in_array($fmt, ['PPT', 'PPTX'], true) => 'fmt-slide',
-                        default => '',
-                    };
+                    $fmtClass = '';
+                    if ($fmt === 'PDF') {
+                        $fmtClass = 'fmt-pdf';
+                    } elseif (in_array($fmt, ['DOC', 'DOCX', 'ODT', 'RTF'], true)) {
+                        $fmtClass = 'fmt-word';
+                    } elseif (in_array($fmt, ['XLS', 'XLSX', 'CSV', 'ODS'], true)) {
+                        $fmtClass = 'fmt-sheet';
+                    } elseif (in_array($fmt, ['PPT', 'PPTX'], true)) {
+                        $fmtClass = 'fmt-slide';
+                    }
                     $tamanoTxt = is_numeric($doc['tamano'] ?? null)
                         ? formatBytes((int)$doc['tamano'])
                         : ((string)($doc['tamano'] ?: '1 KB'));

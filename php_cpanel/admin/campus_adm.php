@@ -8,6 +8,28 @@ require_once __DIR__ . '/../src/config/security.php';
 requireAdmin();
 $pdo = db();
 
+try {
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS campus_curso_documentos (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            curso_id INT UNSIGNED NOT NULL,
+            titulo VARCHAR(200) NOT NULL,
+            descripcion TEXT,
+            archivo VARCHAR(255) NOT NULL,
+            nombre_original VARCHAR(255) NOT NULL,
+            formato VARCHAR(20) DEFAULT \'PDF\',
+            tamano INT UNSIGNED NOT NULL DEFAULT 0,
+            fecha_actualizacion DATE NOT NULL,
+            orden INT NOT NULL DEFAULT 1,
+            activo TINYINT(1) NOT NULL DEFAULT 1,
+            PRIMARY KEY (id),
+            KEY idx_curso_docs_curso (curso_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+} catch (Throwable $e) {
+    // Continuar si el usuario MySQL no tiene permiso CREATE
+}
+
 $mensaje = '';
 $tipoMensaje = 'ok';
 if (!empty($_SESSION['adm_flash_msg'])) {
@@ -16,7 +38,7 @@ if (!empty($_SESSION['adm_flash_msg'])) {
     unset($_SESSION['adm_flash_msg'], $_SESSION['adm_flash_type']);
 }
 
-function redirectCampusAdm(string $msg, string $paso = 'cursos', int $cursoId = 0, string $type = 'ok', string $hash = ''): never
+function redirectCampusAdm(string $msg, string $paso = 'cursos', int $cursoId = 0, string $type = 'ok', string $hash = ''): void
 {
     $_SESSION['adm_flash_msg'] = $msg;
     $_SESSION['adm_flash_type'] = $type;

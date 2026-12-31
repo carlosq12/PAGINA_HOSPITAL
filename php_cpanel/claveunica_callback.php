@@ -7,7 +7,7 @@ require_once __DIR__ . '/src/config/security.php';
 
 startSecureSession();
 
-function failClaveUnica(string $mensaje): never
+function failClaveUnica(string $mensaje): void
 {
     $_SESSION['login_error'] = $mensaje;
     header('Location: ' . urlLocal('login.php'));

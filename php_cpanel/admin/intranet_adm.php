@@ -8,6 +8,54 @@ require_once __DIR__ . '/../src/config/security.php';
 requireAdmin();
 $pdo = db();
 
+// Garantiza que las tablas de Intranet existan aunque aún no se haya importado el SQL
+try {
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS intranet_documentos (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            titulo VARCHAR(200) NOT NULL,
+            descripcion TEXT,
+            categoria VARCHAR(100) DEFAULT 'General',
+            archivo VARCHAR(255) NOT NULL,
+            nombre_original VARCHAR(255) NOT NULL,
+            formato VARCHAR(20) DEFAULT 'PDF',
+            tamano INT UNSIGNED NOT NULL DEFAULT 0,
+            fecha_actualizacion DATE NOT NULL,
+            orden INT NOT NULL DEFAULT 1,
+            activo TINYINT(1) NOT NULL DEFAULT 1,
+            PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS intranet_accesos_rapidos (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            titulo VARCHAR(160) NOT NULL,
+            descripcion VARCHAR(255) DEFAULT '',
+            icono VARCHAR(40) DEFAULT '',
+            imagen VARCHAR(255) DEFAULT '',
+            enlace VARCHAR(255) DEFAULT '#',
+            orden INT NOT NULL DEFAULT 1,
+            activo TINYINT(1) NOT NULL DEFAULT 1,
+            PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS intranet_modulos (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            titulo VARCHAR(160) NOT NULL,
+            descripcion VARCHAR(255) DEFAULT '',
+            icono VARCHAR(40) DEFAULT '',
+            imagen VARCHAR(255) DEFAULT '',
+            enlace VARCHAR(255) DEFAULT '#',
+            orden INT NOT NULL DEFAULT 1,
+            activo TINYINT(1) NOT NULL DEFAULT 1,
+            PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+} catch (Throwable $e) {
+    // Continuar si el usuario MySQL no tiene privilegio CREATE
+}
+
 $mensaje = '';
 $tipoMensaje = 'ok';
 if (!empty($_SESSION['adm_flash_msg'])) {
@@ -16,12 +64,22 @@ if (!empty($_SESSION['adm_flash_msg'])) {
     unset($_SESSION['adm_flash_msg'], $_SESSION['adm_flash_type']);
 }
 
-function redirectIntranetAdm(string $msg, string $type = 'ok'): never
+function redirectIntranetAdm(string $msg, string $type = 'ok', string $hash = ''): void
 {
     $_SESSION['adm_flash_msg'] = $msg;
     $_SESSION['adm_flash_type'] = $type;
-    header('Location: ' . urlLocal('admin/intranet_adm.php'));
+    $dest = urlLocal('admin/intranet_adm.php') . ($hash !== '' ? '#' . ltrim($hash, '#') : '');
+    header('Location: ' . $dest);
     exit;
+}
+
+function formatTamanoDoc($valor): string
+{
+    if (is_numeric($valor)) {
+        return formatBytes((int)$valor);
+    }
+    $txt = trim((string)($valor ?? ''));
+    return $txt !== '' ? $txt : '1 KB';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -42,13 +100,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $activo = isset($_POST['activo']) ? 1 : 0;
 
         if ($titulo === '') {
-            redirectIntranetAdm('El título del documento es obligatorio.', 'error');
+            redirectIntranetAdm('El título del documento es obligatorio.', 'error', 'documentos');
         }
 
         $uploadErr = null;
         $docSubido = isset($_FILES['archivo']) ? uploadDocument($_FILES['archivo'], 'intranet', $uploadErr) : null;
         if ($uploadErr !== null || $docSubido === null) {
-            redirectIntranetAdm($uploadErr ?: 'Debes adjuntar un archivo válido.', 'error');
+            redirectIntranetAdm($uploadErr ?: 'Debes adjuntar un archivo válido.', 'error', 'documentos');
         }
 
         $ins = $pdo->prepare('INSERT INTO intranet_documentos (titulo, descripcion, categoria, archivo, nombre_original, formato, tamano, fecha_actualizacion, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?, CURDATE(), ?, ?)');
@@ -64,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $activo,
         ]);
 
-        redirectIntranetAdm('Documento publicado correctamente en la Intranet.');
+        redirectIntranetAdm('Documento publicado correctamente en la Intranet.', 'ok', 'documentos');
     }
 
     if ($accion === 'actualizar_documento' || isset($_POST['actualizar_documento'])) {
@@ -76,20 +134,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $activo = isset($_POST['activo']) ? 1 : 0;
 
         if ($id <= 0 || $titulo === '') {
-            redirectIntranetAdm('Datos inválidos para actualizar el documento.', 'error');
+            redirectIntranetAdm('Datos inválidos para actualizar el documento.', 'error', 'documentos');
         }
 
         $curStmt = $pdo->prepare('SELECT * FROM intranet_documentos WHERE id = ? LIMIT 1');
         $curStmt->execute([$id]);
         $actual = $curStmt->fetch();
         if (!$actual) {
-            redirectIntranetAdm('El documento seleccionado no existe.', 'error');
+            redirectIntranetAdm('El documento seleccionado no existe.', 'error', 'documentos');
         }
 
         $uploadErr = null;
         $docNuevo = isset($_FILES['archivo']) ? uploadDocument($_FILES['archivo'], 'intranet', $uploadErr) : null;
         if ($uploadErr !== null) {
-            redirectIntranetAdm($uploadErr, 'error');
+            redirectIntranetAdm($uploadErr, 'error', 'documentos');
         }
 
         if ($docNuevo !== null) {
@@ -114,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upd->execute([$titulo, $descripcion, $categoria, $orden, $activo, $id]);
         }
 
-        redirectIntranetAdm('Documento actualizado correctamente.');
+        redirectIntranetAdm('Documento actualizado correctamente.', 'ok', 'documentos');
     }
 
     if ($accion === 'guardar_acceso_rapido' || isset($_POST['guardar_acceso_rapido'])) {
@@ -128,18 +186,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $uploadErr = null;
         $img = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'intranet_acc', $uploadErr) : null;
         if ($uploadErr !== null) {
-            redirectIntranetAdm($uploadErr, 'error');
+            redirectIntranetAdm($uploadErr, 'error', 'accesos-rapidos');
         }
 
         $ins = $pdo->prepare('INSERT INTO intranet_accesos_rapidos (titulo, descripcion, icono, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
         $ins->execute([$titulo, $descripcion, $icono, $img ?: '', $enlace, $orden, $activo]);
-        redirectIntranetAdm('Acceso rápido creado correctamente.');
+        redirectIntranetAdm('Acceso rápido creado correctamente.', 'ok', 'accesos-rapidos');
+    }
+
+    if ($accion === 'guardar_modulo' || isset($_POST['guardar_modulo'])) {
+        $titulo = trim((string)($_POST['titulo'] ?? ''));
+        $icono = trim((string)($_POST['icono'] ?? ''));
+        $descripcion = trim((string)($_POST['descripcion'] ?? ''));
+        $enlace = trim((string)($_POST['enlace'] ?? '#')) ?: '#';
+        $orden = (int)($_POST['orden'] ?? 0);
+        $activo = isset($_POST['activo']) ? 1 : 0;
+
+        $uploadErr = null;
+        $img = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'intranet_mod', $uploadErr) : null;
+        if ($uploadErr !== null) {
+            redirectIntranetAdm($uploadErr, 'error', 'modulos');
+        }
+
+        $ins = $pdo->prepare('INSERT INTO intranet_modulos (titulo, descripcion, icono, imagen, enlace, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $ins->execute([$titulo, $descripcion, $icono, $img ?: '', $enlace, $orden, $activo]);
+        redirectIntranetAdm('Módulo de intranet creado correctamente.', 'ok', 'modulos');
     }
 
     if ($accion === 'actualizar_item' || isset($_POST['actualizar_item'])) {
         $id = (int)($_POST['id'] ?? 0);
         $tipo = trim((string)($_POST['tipo'] ?? 'rapido'));
         $tabla = $tipo === 'modulo' ? 'intranet_modulos' : 'intranet_accesos_rapidos';
+        $hashDest = $tipo === 'modulo' ? 'modulos' : 'accesos-rapidos';
 
         $titulo = trim((string)($_POST['titulo'] ?? ''));
         $icono = trim((string)($_POST['icono'] ?? ''));
@@ -159,9 +237,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $uploadErr = null;
-        $imgNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], 'intranet_acc', $uploadErr) : null;
+        $imgPrefix = $tipo === 'modulo' ? 'intranet_mod' : 'intranet_acc';
+        $imgNueva = isset($_FILES['imagen']) ? uploadImage($_FILES['imagen'], $imgPrefix, $uploadErr) : null;
         if ($uploadErr !== null) {
-            redirectIntranetAdm($uploadErr, 'error');
+            redirectIntranetAdm($uploadErr, 'error', $hashDest);
         }
         if ($imgNueva !== null) {
             if ($imgFinal !== '') {
@@ -172,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $upd = $pdo->prepare("UPDATE {$tabla} SET titulo = ?, descripcion = ?, icono = ?, imagen = ?, enlace = ?, orden = ?, activo = ? WHERE id = ?");
         $upd->execute([$titulo, $descripcion, $icono, $imgFinal, $enlace, $orden, $activo, $id]);
-        redirectIntranetAdm('Registro actualizado correctamente.');
+        redirectIntranetAdm('Registro actualizado correctamente.', 'ok', $hashDest);
     }
 }
 
@@ -190,7 +269,7 @@ if (isset($_GET['eliminar']) && isset($_GET['tipo'])) {
             if ($row && !empty($row['archivo'])) {
                 safeDeleteLocalFile((string)$row['archivo'], ['documentos']);
             }
-            redirectIntranetAdm('Documento eliminado correctamente.');
+            redirectIntranetAdm('Documento eliminado correctamente.', 'ok', 'documentos');
         } elseif ($tipoDel === 'rapido') {
             $stmt = $pdo->prepare('SELECT imagen FROM intranet_accesos_rapidos WHERE id = ? LIMIT 1');
             $stmt->execute([$idDel]);
@@ -199,7 +278,16 @@ if (isset($_GET['eliminar']) && isset($_GET['tipo'])) {
             if ($row && !empty($row['imagen'])) {
                 safeDeleteLocalFile((string)$row['imagen'], ['src/img']);
             }
-            redirectIntranetAdm('Acceso rápido eliminado correctamente.');
+            redirectIntranetAdm('Acceso rápido eliminado correctamente.', 'ok', 'accesos-rapidos');
+        } elseif ($tipoDel === 'modulo') {
+            $stmt = $pdo->prepare('SELECT imagen FROM intranet_modulos WHERE id = ? LIMIT 1');
+            $stmt->execute([$idDel]);
+            $row = $stmt->fetch();
+            $pdo->prepare('DELETE FROM intranet_modulos WHERE id = ?')->execute([$idDel]);
+            if ($row && !empty($row['imagen'])) {
+                safeDeleteLocalFile((string)$row['imagen'], ['src/img']);
+            }
+            redirectIntranetAdm('Módulo eliminado correctamente.', 'ok', 'modulos');
         }
     }
 }
@@ -212,23 +300,51 @@ if (isset($_GET['editar']) && isset($_GET['tipo'])) {
     $idEdit = (int)$_GET['editar'];
     $tipoEdit = (string)$_GET['tipo'];
     if ($idEdit > 0) {
-        if ($tipoEdit === 'documento') {
-            $stmt = $pdo->prepare('SELECT * FROM intranet_documentos WHERE id = ? LIMIT 1');
-            $stmt->execute([$idEdit]);
-            $docEditar = $stmt->fetch() ?: null;
-        } elseif ($tipoEdit === 'rapido' || $tipoEdit === 'modulo') {
-            $tabla = $tipoEdit === 'modulo' ? 'intranet_modulos' : 'intranet_accesos_rapidos';
-            $stmt = $pdo->prepare("SELECT * FROM {$tabla} WHERE id = ? LIMIT 1");
-            $stmt->execute([$idEdit]);
-            $itemEditar = $stmt->fetch() ?: null;
-            $tipoEditar = $tipoEdit;
+        try {
+            if ($tipoEdit === 'documento') {
+                $stmt = $pdo->prepare('SELECT * FROM intranet_documentos WHERE id = ? LIMIT 1');
+                $stmt->execute([$idEdit]);
+                $docEditar = $stmt->fetch() ?: null;
+            } elseif ($tipoEdit === 'rapido' || $tipoEdit === 'modulo') {
+                $tabla = $tipoEdit === 'modulo' ? 'intranet_modulos' : 'intranet_accesos_rapidos';
+                $stmt = $pdo->prepare("SELECT * FROM {$tabla} WHERE id = ? LIMIT 1");
+                $stmt->execute([$idEdit]);
+                $itemEditar = $stmt->fetch() ?: null;
+                $tipoEditar = $tipoEdit;
+            }
+        } catch (Throwable $e) {
+            $mensaje = 'No se pudo cargar el elemento para edición.';
+            $tipoMensaje = 'error';
         }
     }
 }
 
-$documentos = $pdo->query("SELECT id, titulo, descripcion, categoria, archivo, nombre_original, formato, tamano, DATE_FORMAT(fecha_actualizacion, '%Y-%m-%d') AS fecha_actualizacion, orden, activo FROM intranet_documentos ORDER BY orden ASC, id DESC")->fetchAll();
-$accesos = $pdo->query('SELECT * FROM intranet_accesos_rapidos ORDER BY orden ASC, id DESC')->fetchAll();
-$docsActivos = count(array_filter($documentos, static fn(array $d): bool => (int)$d['activo'] === 1));
+$documentos = [];
+try {
+    $documentos = $pdo->query("SELECT id, titulo, descripcion, categoria, archivo, nombre_original, formato, tamano, DATE_FORMAT(fecha_actualizacion, '%Y-%m-%d') AS fecha_actualizacion, orden, activo FROM intranet_documentos ORDER BY orden ASC, id DESC")->fetchAll();
+} catch (Throwable $e) {
+    $documentos = [];
+    if ($mensaje === '') {
+        $mensaje = 'Importa sql/actualizacion_cpanel.sql en phpMyAdmin para habilitar la tabla intranet_documentos.';
+        $tipoMensaje = 'error';
+    }
+}
+
+$accesos = [];
+try {
+    $accesos = $pdo->query('SELECT * FROM intranet_accesos_rapidos ORDER BY orden ASC, id DESC')->fetchAll();
+} catch (Throwable $e) {
+    $accesos = [];
+}
+
+$modulos = [];
+try {
+    $modulos = $pdo->query('SELECT * FROM intranet_modulos ORDER BY orden ASC, id DESC')->fetchAll();
+} catch (Throwable $e) {
+    $modulos = [];
+}
+
+$docsActivos = count(array_filter($documentos, static fn(array $d): bool => (int)($d['activo'] ?? 0) === 1));
 
 $docFmtClass = static function (?string $fmt): string {
     $f = strtoupper((string)($fmt ?? ''));
@@ -301,16 +417,43 @@ $csrfToken = getCsrfToken();
         <div>
             <span class="admin-hero-kicker">Panel Administrativo · Hospital de Curepto</span>
             <h1>Administración de Intranet</h1>
-            <p>Publica documentos descargables, formatos tipo vigentes y accesos rápidos para los funcionarios del establecimiento.</p>
+            <p>Administra accesos rápidos, módulos y sistemas internos, además de documentos y formatos descargables para funcionarios.</p>
         </div>
 
         <div class="admin-hero-actions">
-            <a href="#documentos" class="hero-action-primary"><span>Subir documento</span></a>
-            <a href="#accesos-rapidos" class="hero-action-secondary"><span>Accesos rápidos</span></a>
+            <a href="#modulos" class="hero-action-primary"><span>Módulos internos</span></a>
+            <a href="#documentos" class="hero-action-secondary"><span>Documentos</span></a>
         </div>
     </section>
 
-    <section class="admin-kpis cols-3" aria-label="Resumen de contenidos de intranet">
+    <section class="admin-kpis" aria-label="Resumen de contenidos de intranet">
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon navy" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Módulos internos</span>
+                <strong><?= count($modulos) ?></strong>
+            </div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Accesos rápidos</span>
+                <strong><?= count($accesos) ?></strong>
+            </div>
+        </div>
+
         <div class="admin-kpi-card">
             <span class="admin-kpi-icon pink" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -336,19 +479,14 @@ $csrfToken = getCsrfToken();
                 <strong><?= $docsActivos ?></strong>
             </div>
         </div>
-
-        <div class="admin-kpi-card">
-            <span class="admin-kpi-icon blue" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-            </span>
-            <div class="admin-kpi-body">
-                <span>Accesos rápidos</span>
-                <strong><?= count($accesos) ?></strong>
-            </div>
-        </div>
     </section>
+
+    <nav class="admin-jump-bar" aria-label="Accesos a secciones de intranet">
+        <span class="admin-jump-label">Secciones:</span>
+        <a href="#modulos" class="admin-jump-link">Módulos y Sistemas</a>
+        <a href="#accesos-rapidos" class="admin-jump-link">Accesos rápidos</a>
+        <a href="#documentos" class="admin-jump-link">Documentos y Formatos</a>
+    </nav>
 
     <?php if ($mensaje !== ''): ?>
         <div class="admin-alert <?= $tipoMensaje === 'error' ? 'is-error' : '' ?>" role="status" aria-live="polite">
@@ -405,7 +543,7 @@ $csrfToken = getCsrfToken();
 
                     <div class="user-field span-2">
                         <div class="current-asset-bar">
-                            <span>Archivo actual: <strong><?= e($docEditar['nombre_original']) ?></strong> · <?= e($docEditar['formato']) ?> · <?= e(formatBytes((int)$docEditar['tamano'])) ?></span>
+                            <span>Archivo actual: <strong><?= e($docEditar['nombre_original']) ?></strong> · <?= e($docEditar['formato']) ?> · <?= e(formatTamanoDoc($docEditar['tamano'] ?? 0)) ?></span>
                             <a class="tbl-btn-download" href="<?= e(urlLocal('intranet_documento.php?id=' . (int)$docEditar['id'])) ?>">Descargar archivo actual</a>
                         </div>
                         <label for="edit-doc-archivo">Reemplazar archivo <span class="field-hint">(opcional, máx. 25 MB)</span></label>
@@ -517,110 +655,113 @@ $csrfToken = getCsrfToken();
         </section>
     <?php endif; ?>
 
-    <section class="admin-panel-card" id="documentos">
+    <section class="admin-panel-card" id="modulos">
         <div class="panel-card-head">
             <div class="panel-card-title-group">
-                <span class="panel-card-icon" aria-hidden="true">
+                <span class="panel-card-icon navy" aria-hidden="true">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
                     </svg>
                 </span>
                 <div>
-                    <h2>Documentos y Formatos Tipo</h2>
-                    <p>Sube formularios, plantillas y documentos institucionales disponibles para descarga en la Intranet.</p>
+                    <h2>Módulos y Sistemas de Intranet</h2>
+                    <p>Gestiona las tarjetas principales de sistemas internos (Cometidos, Calidad, SIRH, Correo, etc.) visibles en la Intranet.</p>
                 </div>
             </div>
         </div>
 
         <form method="POST" action="<?= e(urlLocal('admin/intranet_adm.php')) ?>" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-            <input type="hidden" name="accion" value="guardar_documento">
+            <input type="hidden" name="accion" value="guardar_modulo">
 
             <div class="user-form-grid">
                 <div class="user-field">
-                    <label for="new-doc-titulo">Título del documento</label>
-                    <input id="new-doc-titulo" type="text" name="titulo" placeholder="Ej: Solicitud de Permiso Administrativo" required>
+                    <label for="mod-titulo">Título del módulo</label>
+                    <input id="mod-titulo" type="text" name="titulo" placeholder="Ej: Gestión de Cometidos">
                 </div>
 
                 <div class="user-field">
-                    <label for="new-doc-cat">Categoría</label>
-                    <input id="new-doc-cat" type="text" name="categoria" list="categoriasDocList" placeholder="Ej: Recursos Humanos" value="Recursos Humanos" required>
+                    <label for="mod-icono">Ícono representativo</label>
+                    <input id="mod-icono" type="text" name="icono" placeholder="Ej: 🏥">
                 </div>
 
                 <div class="user-field span-2">
-                    <label for="new-doc-desc">Descripción breve</label>
-                    <textarea id="new-doc-desc" name="descripcion" rows="2" placeholder="Ej: Formato oficial para tramitación ante Jefatura y RR.HH."></textarea>
+                    <label for="mod-desc">Descripción corta</label>
+                    <textarea id="mod-desc" name="descripcion" rows="2" placeholder="Ej: Plataforma de solicitudes y resoluciones de cometidos funcionarios"></textarea>
                 </div>
 
-                <div class="user-field span-2">
-                    <label for="new-doc-archivo">Archivo descargable</label>
-                    <input id="new-doc-archivo" type="file" name="archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" required>
-                    <p class="field-help-text">Formatos permitidos: PDF, Word, Excel, PowerPoint, CSV, TXT o ZIP (máx. 25 MB).</p>
+                <div class="user-field">
+                    <label for="mod-img">Imagen o banner del módulo (opcional)</label>
+                    <input id="mod-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="user-field">
+                    <label for="mod-enlace">Enlace destino</label>
+                    <input id="mod-enlace" type="text" name="enlace" placeholder="Ej: https://cometidos.hospitaldecurepto.cl" value="#">
                 </div>
             </div>
 
             <div class="form-actions-bar">
                 <div class="form-actions-left">
                     <div class="inline-field-group">
-                        <label for="new-doc-orden">Orden</label>
-                        <input id="new-doc-orden" type="number" name="orden" value="0">
+                        <label for="mod-orden">Orden</label>
+                        <input id="mod-orden" type="number" name="orden" value="0">
                     </div>
 
-                    <label class="user-check-toggle" for="new-doc-activo">
-                        <input id="new-doc-activo" type="checkbox" name="activo" checked>
-                        <span>Visible en Intranet</span>
+                    <label class="user-check-toggle" for="mod-activo">
+                        <input id="mod-activo" type="checkbox" name="activo" checked>
+                        <span>Módulo activo</span>
                     </label>
                 </div>
 
                 <div class="form-actions-buttons">
-                    <button type="submit" name="guardar_documento" value="1" class="adm-btn-primary">Subir documento</button>
+                    <button type="submit" name="guardar_modulo" value="1" class="adm-btn-primary">Guardar módulo</button>
                 </div>
             </div>
         </form>
 
         <div class="panel-subhead">
-            <h3>Documentos cargados</h3>
-            <span><?= count($documentos) ?> archivos</span>
+            <h3>Módulos configurados</h3>
+            <span><?= count($modulos) ?> elementos</span>
         </div>
 
-        <?php if (empty($documentos)): ?>
-            <div class="users-empty-state">Aún no hay documentos cargados en la Intranet.</div>
+        <?php if (empty($modulos)): ?>
+            <div class="users-empty-state">Aún no hay módulos registrados en la Intranet.</div>
         <?php else: ?>
             <div class="adm-items-grid">
-                <?php foreach ($documentos as $doc):
-                    $fmtCls = $docFmtClass($doc['formato'] ?? '');
-                    $activo = (int)$doc['activo'] === 1;
+                <?php foreach ($modulos as $m):
+                    $activoMod = (int)($m['activo'] ?? 0) === 1;
                 ?>
-                    <article class="adm-item-card <?= ($docEditar && (int)$docEditar['id'] === (int)$doc['id']) ? 'is-editing' : '' ?>">
-                        <div class="adm-item-icon-band">
-                            <span class="adm-doc-emblem <?= e($fmtCls) ?>" aria-hidden="true">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                </svg>
-                            </span>
-                            <span class="adm-doc-fmt-label"><?= e($doc['formato'] ?: 'DOC') ?></span>
-                        </div>
+                    <article class="adm-item-card <?= ($itemEditar && $tipoEditar === 'modulo' && (int)$itemEditar['id'] === (int)$m['id']) ? 'is-editing' : '' ?>">
+                        <?php if (!empty($m['imagen'])): ?>
+                            <div class="adm-item-media">
+                                <img src="<?= e(imagenUrl($m['imagen'])) ?>" alt="<?= e($m['titulo'] ?: 'Módulo') ?>">
+                            </div>
+                        <?php else: ?>
+                            <div class="adm-item-icon-band">
+                                <span class="adm-doc-emblem"><?= e($m['icono'] ?: '🏥') ?></span>
+                                <span class="adm-doc-fmt-label">Orden <?= (int)($m['orden'] ?? 0) ?></span>
+                            </div>
+                        <?php endif; ?>
 
                         <div class="adm-item-body">
                             <div class="adm-item-meta">
-                                <span class="adm-meta-accent"><?= e($doc['categoria'] ?: 'General') ?></span>
+                                <span class="<?= $activoMod ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $activoMod ? 'Activo' : 'Inactivo' ?></span>
                                 <span class="adm-meta-sep" aria-hidden="true">·</span>
-                                <span><?= e(formatBytes((int)$doc['tamano'])) ?></span>
-                                <span class="adm-meta-sep" aria-hidden="true">·</span>
-                                <span class="<?= $activo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $activo ? 'Activo' : 'Oculto' ?></span>
+                                <span>Orden <?= (int)($m['orden'] ?? 0) ?></span>
                             </div>
 
-                            <h3><?= e($doc['titulo'] ?: 'Sin título') ?></h3>
-                            <?php if (!empty($doc['descripcion'])): ?>
-                                <p><?= e($doc['descripcion']) ?></p>
+                            <h3><?= e($m['titulo'] ?: 'Sin título') ?></h3>
+                            <?php if (!empty($m['descripcion'])): ?>
+                                <p><?= e((string)$m['descripcion']) ?></p>
                             <?php endif; ?>
 
                             <div class="adm-item-actions">
-                                <a class="tbl-btn-download" href="<?= e(urlLocal('intranet_documento.php?id=' . (int)$doc['id'])) ?>">Descargar</a>
-                                <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=documento&editar=' . (int)$doc['id'] . '#editar-documento')) ?>">Editar</a>
-                                <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=documento&eliminar=' . (int)$doc['id'] . '&csrf=' . rawurlencode($csrfToken))) ?>" onclick="return confirm('¿Deseas eliminar este documento?');">Eliminar</a>
+                                <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=modulo&editar=' . (int)$m['id'] . '#editar-acceso')) ?>">Editar</a>
+                                <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=modulo&eliminar=' . (int)$m['id'] . '&csrf=' . rawurlencode($csrfToken))) ?>" onclick="return confirm('¿Deseas eliminar este módulo?');">Eliminar</a>
                             </div>
                         </div>
                     </article>
@@ -701,9 +842,9 @@ $csrfToken = getCsrfToken();
 
         <div class="adm-items-grid">
             <?php foreach ($accesos as $a):
-                $activo = (int)$a['activo'] === 1;
+                $activo = (int)($a['activo'] ?? 0) === 1;
             ?>
-                <article class="adm-item-card <?= ($itemEditar && (int)$itemEditar['id'] === (int)$a['id']) ? 'is-editing' : '' ?>">
+                <article class="adm-item-card <?= ($itemEditar && $tipoEditar === 'rapido' && (int)$itemEditar['id'] === (int)$a['id']) ? 'is-editing' : '' ?>">
                     <?php if (!empty($a['imagen'])): ?>
                         <div class="adm-item-media">
                             <img src="<?= e(imagenUrl($a['imagen'])) ?>" alt="<?= e($a['titulo'] ?: 'Acceso rápido') ?>">
@@ -711,7 +852,7 @@ $csrfToken = getCsrfToken();
                     <?php else: ?>
                         <div class="adm-item-icon-band">
                             <span class="adm-doc-emblem"><?= e($a['icono'] ?: '•') ?></span>
-                            <span class="adm-doc-fmt-label">Orden <?= (int)$a['orden'] ?></span>
+                            <span class="adm-doc-fmt-label">Orden <?= (int)($a['orden'] ?? 0) ?></span>
                         </div>
                     <?php endif; ?>
 
@@ -719,12 +860,12 @@ $csrfToken = getCsrfToken();
                         <div class="adm-item-meta">
                             <span class="<?= $activo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $activo ? 'Activo' : 'Inactivo' ?></span>
                             <span class="adm-meta-sep" aria-hidden="true">·</span>
-                            <span>Orden <?= (int)$a['orden'] ?></span>
+                            <span>Orden <?= (int)($a['orden'] ?? 0) ?></span>
                         </div>
 
                         <h3><?= e($a['titulo'] ?: 'Sin título') ?></h3>
                         <?php if (!empty($a['descripcion'])): ?>
-                            <p><?= e($a['descripcion']) ?></p>
+                            <p><?= e((string)$a['descripcion']) ?></p>
                         <?php endif; ?>
 
                         <div class="adm-item-actions">
@@ -735,6 +876,118 @@ $csrfToken = getCsrfToken();
                 </article>
             <?php endforeach; ?>
         </div>
+    </section>
+
+    <section class="admin-panel-card" id="documentos">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Documentos y Formatos Tipo</h2>
+                    <p>Sube formularios, plantillas y documentos institucionales disponibles para descarga en la Intranet.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<?= e(urlLocal('admin/intranet_adm.php')) ?>" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+            <input type="hidden" name="accion" value="guardar_documento">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="new-doc-titulo">Título del documento</label>
+                    <input id="new-doc-titulo" type="text" name="titulo" placeholder="Ej: Solicitud de Permiso Administrativo" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="new-doc-cat">Categoría</label>
+                    <input id="new-doc-cat" type="text" name="categoria" list="categoriasDocList" placeholder="Ej: Recursos Humanos" value="Recursos Humanos" required>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="new-doc-desc">Descripción breve</label>
+                    <textarea id="new-doc-desc" name="descripcion" rows="2" placeholder="Ej: Formato oficial para tramitación ante Jefatura y RR.HH."></textarea>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="new-doc-archivo">Archivo descargable</label>
+                    <input id="new-doc-archivo" type="file" name="archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip" required>
+                    <p class="field-help-text">Formatos permitidos: PDF, Word, Excel, PowerPoint, CSV, TXT o ZIP (máx. 25 MB).</p>
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <div class="form-actions-left">
+                    <div class="inline-field-group">
+                        <label for="new-doc-orden">Orden</label>
+                        <input id="new-doc-orden" type="number" name="orden" value="0">
+                    </div>
+
+                    <label class="user-check-toggle" for="new-doc-activo">
+                        <input id="new-doc-activo" type="checkbox" name="activo" checked>
+                        <span>Visible en Intranet</span>
+                    </label>
+                </div>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_documento" value="1" class="adm-btn-primary">Subir documento</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Documentos cargados</h3>
+            <span><?= count($documentos) ?> archivos</span>
+        </div>
+
+        <?php if (empty($documentos)): ?>
+            <div class="users-empty-state">Aún no hay documentos cargados en la Intranet.</div>
+        <?php else: ?>
+            <div class="adm-items-grid">
+                <?php foreach ($documentos as $doc):
+                    $fmtCls = $docFmtClass($doc['formato'] ?? '');
+                    $activo = (int)($doc['activo'] ?? 0) === 1;
+                ?>
+                    <article class="adm-item-card <?= ($docEditar && (int)$docEditar['id'] === (int)$doc['id']) ? 'is-editing' : '' ?>">
+                        <div class="adm-item-icon-band">
+                            <span class="adm-doc-emblem <?= e($fmtCls) ?>" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                            </span>
+                            <span class="adm-doc-fmt-label"><?= e($doc['formato'] ?: 'DOC') ?></span>
+                        </div>
+
+                        <div class="adm-item-body">
+                            <div class="adm-item-meta">
+                                <span class="adm-meta-accent"><?= e($doc['categoria'] ?: 'General') ?></span>
+                                <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                <span><?= e(formatTamanoDoc($doc['tamano'] ?? 0)) ?></span>
+                                <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                <span class="<?= $activo ? 'adm-meta-active' : 'adm-meta-inactive' ?>"><?= $activo ? 'Activo' : 'Oculto' ?></span>
+                            </div>
+
+                            <h3><?= e($doc['titulo'] ?: 'Sin título') ?></h3>
+                            <?php if (!empty($doc['descripcion'])): ?>
+                                <p><?= e((string)$doc['descripcion']) ?></p>
+                            <?php endif; ?>
+
+                            <div class="adm-item-actions">
+                                <a class="tbl-btn-download" href="<?= e(urlLocal('intranet_documento.php?id=' . (int)$doc['id'])) ?>">Descargar</a>
+                                <a class="tbl-btn-edit" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=documento&editar=' . (int)$doc['id'] . '#editar-documento')) ?>">Editar</a>
+                                <a class="tbl-btn-delete" href="<?= e(urlLocal('admin/intranet_adm.php?tipo=documento&eliminar=' . (int)$doc['id'] . '&csrf=' . rawurlencode($csrfToken))) ?>" onclick="return confirm('¿Deseas eliminar este documento?');">Eliminar</a>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </section>
 
 </main>

@@ -16,7 +16,7 @@ if (!empty($_SESSION['adm_flash_msg'])) {
     unset($_SESSION['adm_flash_msg'], $_SESSION['adm_flash_type']);
 }
 
-function redirectInicioAdm(string $msg, string $type = 'ok', string $hash = ''): never
+function redirectInicioAdm(string $msg, string $type = 'ok', string $hash = ''): void
 {
     $_SESSION['adm_flash_msg'] = $msg;
     $_SESSION['adm_flash_type'] = $type;

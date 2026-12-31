@@ -16,7 +16,7 @@ if (!empty($_SESSION['adm_flash_msg'])) {
     unset($_SESSION['adm_flash_msg'], $_SESSION['adm_flash_type']);
 }
 
-function redirectQs(string $msg, string $type = 'ok'): never
+function redirectQs(string $msg, string $type = 'ok'): void
 {
     $_SESSION['adm_flash_msg'] = $msg;
     $_SESSION['adm_flash_type'] = $type;

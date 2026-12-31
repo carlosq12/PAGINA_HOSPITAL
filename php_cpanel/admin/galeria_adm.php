@@ -16,7 +16,7 @@ if (!empty($_SESSION['adm_flash_msg'])) {
     unset($_SESSION['adm_flash_msg'], $_SESSION['adm_flash_type']);
 }
 
-function redirectGaleria(string $msg, string $tab = 'fotos', string $type = 'ok'): never
+function redirectGaleria(string $msg, string $tab = 'fotos', string $type = 'ok'): void
 {
     $_SESSION['adm_flash_msg'] = $msg;
     $_SESSION['adm_flash_type'] = $type;
