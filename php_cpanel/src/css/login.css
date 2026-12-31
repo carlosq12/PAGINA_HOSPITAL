@@ -1,0 +1,449 @@
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+    --azul-institucional: #0A132D;
+    --azul-fondo: #006FB3;
+
+    --claveunica: #0F69C4;
+    --claveunica-hover: #0B4E91;
+    --claveunica-active: #07305A;
+    --claveunica-focus: #FFBE5C;
+
+    --rosa-admin: #E63262;
+    --rosa-admin-hover: #C92752;
+
+    --blanco: #FFFFFF;
+    --gris-fondo: #F7F7F7;
+    --gris-borde: #CBD1D8;
+    --gris-texto: #444444;
+
+    --texto: #111111;
+    --error-fondo: #FFE5E5;
+    --error-texto: #9B0000;
+}
+
+
+/* =========================================================
+   BASE
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--texto);
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--azul-fondo),
+            var(--azul-institucional)
+        );
+}
+
+button,
+input {
+    font: inherit;
+}
+
+
+/* =========================================================
+   CONTENEDOR
+========================================================= */
+
+.login-container {
+    width: 100%;
+    padding: 25px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 38px;
+
+    background: var(--blanco);
+    border-top: 6px solid var(--azul-institucional);
+
+    box-shadow: 0 25px 55px rgba(0, 0, 0, 0.28);
+}
+
+
+/* =========================================================
+   ENCABEZADO Y LOGO
+========================================================= */
+
+.logo-area {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.logo-area img {
+    display: block;
+    width: 120px;
+    height: auto;
+    margin: 0 auto 15px;
+
+    object-fit: contain;
+}
+
+.logo-area h1 {
+    margin: 0;
+
+    color: var(--azul-institucional);
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.logo-area p {
+    margin: 8px 0 0;
+    color: #555555;
+}
+
+
+/* =========================================================
+   MENSAJE DE ERROR
+========================================================= */
+
+.error {
+    margin-bottom: 18px;
+    padding: 12px;
+
+    color: var(--error-texto);
+    background: var(--error-fondo);
+
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* =========================================================
+   PESTAÑAS DE ACCESO
+========================================================= */
+
+.login-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    margin-bottom: 20px;
+}
+
+.option-btn {
+    min-height: 48px;
+    padding: 12px 14px;
+
+    color: var(--azul-institucional);
+    background: #E9EEF5;
+
+    border: 2px solid transparent;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.option-btn:hover {
+    background: #DDE5EF;
+}
+
+.option-btn.active {
+    color: var(--blanco);
+    background: var(--azul-institucional);
+}
+
+.option-btn:focus-visible {
+    outline: 3px solid var(--claveunica-focus);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   ÁREAS DE FORMULARIO
+========================================================= */
+
+.login-form-area {
+    display: none;
+    padding: 28px;
+
+    background: var(--gris-fondo);
+    border-left: 5px solid var(--azul-institucional);
+}
+
+.login-form-area.active {
+    display: block;
+}
+
+.login-form-area[hidden] {
+    display: none;
+}
+
+.login-form-area h2 {
+    margin: 0 0 12px;
+
+    color: var(--azul-institucional);
+    font-size: 25px;
+    line-height: 1.25;
+}
+
+.login-form-area > p {
+    margin: 0 0 20px;
+
+    color: var(--gris-texto);
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FORMULARIO ADMINISTRADOR
+========================================================= */
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+
+    color: var(--texto);
+    font-weight: 700;
+}
+
+.form-group input {
+    width: 100%;
+    height: 46px;
+    padding: 0 13px;
+
+    color: var(--texto);
+    background: var(--blanco);
+
+    border: 1px solid var(--gris-borde);
+    border-radius: 0;
+}
+
+.form-group input:hover {
+    border-color: #929AA5;
+}
+
+.form-group input:focus {
+    border-color: var(--azul-fondo);
+    outline: none;
+
+    box-shadow: 0 0 0 3px rgba(0, 108, 183, 0.15);
+}
+
+/* =========================================================
+   BOTÓN OFICIAL CLAVEÚNICA
+========================================================= */
+
+.btn-cu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px; /* Ajuste: Espaciado oficial de 4px entre ícono y texto */
+    
+    font-family: "Roboto", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1rem; /* Ajuste: Tamaño de fuente base a 1rem */
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+
+    user-select: none;
+
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-cu:hover {
+    text-decoration: none;
+}
+
+.btn-cu .cl-claveunica {
+    display: block;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    /* Se elimina el margin previo para usar el 'gap' del padre */
+    
+    text-indent: -9999px;
+
+    background-image: url("../img/claveunica/cu-blanco.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 24px 24px;
+}
+
+.btn-cu .text {
+    /* Se elimina el padding previo para usar el 'gap' del padre */
+    font-size: 1rem;
+    text-decoration: none;
+    text-rendering: geometricPrecision;
+}
+
+.btn-cu.btn-color-estandar {
+    color: var(--blanco);
+    background-color: var(--claveunica);
+}
+
+.btn-cu.btn-color-estandar:hover {
+    background-color: var(--claveunica-hover);
+}
+
+.btn-cu.btn-color-estandar:active {
+    background-color: var(--claveunica-active);
+}
+
+.btn-cu.btn-color-estandar:focus-visible {
+    background-color: var(--claveunica-hover);
+    outline: 4px solid var(--claveunica-focus); /* Ajuste: Borde sólido de 4px sin desplazamiento */
+    outline-offset: 0;
+}
+
+.btn-cu.btn-m {
+    width: fit-content;
+    min-height: 48px; /* Oficial: Altura 2rem + 16px (48px) */
+    padding: 8px 14px; /* Oficial: 14px horizontal, 8px vertical */
+}
+
+.btn-cu.btn-fw {
+    width: 100%;
+    max-width: 550px;
+}
+
+/* Opciones de forma oficiales */
+.btn-cu.rounded-none { border-radius: 0; }
+.btn-cu.rounded-middle { border-radius: 4px; }
+.btn-cu.rounded-full { border-radius: 99px; }
+
+.login-form-area .claveunica-ayuda {
+    margin: 16px 0 0;
+    color: #5F6673;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+/* =========================================================
+   BOTÓN ADMINISTRADOR
+========================================================= */
+
+.btn-admin {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+
+    color: var(--blanco);
+    background: var(--rosa-admin);
+
+    border: 0;
+    border-radius: 6px;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.1s ease;
+}
+
+.btn-admin:hover {
+    background: var(--rosa-admin-hover);
+}
+
+.btn-admin:active {
+    transform: translateY(1px);
+}
+
+.btn-admin:focus-visible {
+    outline: 3px solid var(--claveunica-focus);
+    outline-offset: 2px;
+}
+/* =========================================================
+   VOLVER AL INICIO
+========================================================= */
+
+.volver {
+    display: block;
+    margin-top: 26px;
+
+    color: var(--azul-institucional);
+
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.volver:hover {
+    text-decoration: underline;
+}
+
+.volver:focus-visible {
+    outline: 3px solid var(--claveunica-focus);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 600px) {
+    body {
+        align-items: flex-start;
+    }
+
+    .login-container {
+        padding: 16px;
+    }
+
+    .login-box {
+        padding: 26px 20px;
+    }
+
+    .logo-area {
+        margin-bottom: 24px;
+    }
+
+    .logo-area img {
+        width: 105px;
+    }
+
+    .logo-area h1 {
+        font-size: 24px;
+    }
+
+    .login-options {
+        grid-template-columns: 1fr;
+    }
+
+    .login-form-area {
+        padding: 22px 18px;
+    }
+
+    .login-form-area h2 {
+        font-size: 22px;
+    }
+}

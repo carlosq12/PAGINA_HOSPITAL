@@ -1,0 +1,97 @@
+.admin-intranet-main {
+    background: #f4f7fb;
+    min-height: 100vh;
+    padding: 35px;
+}
+
+.admin-intranet-box {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-intranet-header {
+    background: linear-gradient(135deg, #0a132d, #006fb3);
+    color: white;
+    border-radius: 24px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+    .admin-intranet-header h1 {
+        margin: 0 0 8px;
+    }
+
+.admin-intranet-form {
+    background: white;
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(10,19,45,.08);
+    margin-bottom: 30px;
+}
+
+    .admin-intranet-form label {
+        display: block;
+        font-weight: 700;
+        margin: 14px 0 6px;
+        color: #0a132d;
+    }
+
+    .admin-intranet-form input,
+    .admin-intranet-form select {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 14px;
+        border: 1px solid #dbe3ef;
+        font-size: 15px;
+    }
+
+    .admin-intranet-form button {
+        margin-top: 20px;
+        border: none;
+        border-radius: 999px;
+        padding: 13px 24px;
+        background: #d92e5e;
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+.admin-msg {
+    background: #e9f8ef;
+    color: #137333;
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    font-weight: 700;
+}
+
+.admin-list-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.admin-list {
+    background: white;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 12px 35px rgba(10,19,45,.08);
+}
+
+.admin-item {
+    border-left: 5px solid #d92e5e;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: #f8fafd;
+    border-radius: 12px;
+}
+
+    .admin-item strong {
+        color: #0a132d;
+    }
+
+@media (max-width: 900px) {
+    .admin-list-grid {
+        grid-template-columns: 1fr;
+    }
+}

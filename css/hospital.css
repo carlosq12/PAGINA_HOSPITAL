@@ -73,7 +73,7 @@ img {
     border-bottom: 1px solid var(--gob-accent);
 }
 
-/* Logo y menú centrados como un solo conjunto */
+/* Logo y men锟斤拷 centrados como un solo conjunto */
 .topbar .nav-container {
     position: relative;
 
@@ -104,7 +104,7 @@ img {
     object-fit: contain;
 }
 
-/* Menú */
+/* Men锟斤拷 */
 .menu {
     display: flex;
     align-items: center;
@@ -114,7 +114,7 @@ img {
     padding: 0;
 }
 
-/* Enlaces del menú */
+/* Enlaces del men锟斤拷 */
 .menu a {
     display: flex;
     align-items: center;
@@ -132,7 +132,7 @@ img {
     text-decoration: underline;
 }
 
-/* Icono de inicio de sesión */
+/* Icono de inicio de sesi锟斤拷n */
 .login-icon {
     position: relative;
 
@@ -153,7 +153,7 @@ img {
 }
 
 .login-icon::before {
-    content: "👤";
+    content: "锟�9锟�4";
     font-size: 20px;
 }
 
@@ -214,7 +214,7 @@ img {
 }
 
 .login-icon::before {
-    content: "";
+    content: "馃懁";
     font-size: 20px;
 }
 

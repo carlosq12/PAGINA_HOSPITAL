@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Virtual - Panel Administrador | Hospital de Curepto</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/inicio_adm.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/campus_adm.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/responsive.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/admin_modern.css">
+</head>
+
+<body class="admin-modern-body">
+<%
+    function docFmtClass(fmt) {
+        const f = String(fmt || '').toUpperCase();
+        if (f === 'PDF') return 'fmt-pdf';
+        if (f === 'DOC' || f === 'DOCX' || f === 'ODT' || f === 'RTF') return 'fmt-word';
+        if (f === 'XLS' || f === 'XLSX' || f === 'ODS' || f === 'CSV') return 'fmt-sheet';
+        if (f === 'PPT' || f === 'PPTX') return 'fmt-slide';
+        return '';
+    }
+
+    const paso = paso_activo || 'cursos';
+    const cursoActivoId = curso_seleccionado_id
+        || (docCursoEditar ? String(docCursoEditar.curso_id) : '')
+        || (curso_id_select_val ? String(curso_id_select_val) : '');
+    const qsCurso = cursoActivoId ? `&curso_id=${encodeURIComponent(cursoActivoId)}` : '';
+    const cursoActivoObj = cursos.find((c) => String(c.id) === String(cursoActivoId)) || null;
+%>
+
+<header class="admin-header">
+    <div class="admin-header-inner">
+        <a href="<%= BASE_URL %>/admin/index_adm.php" class="admin-brand">
+            <img src="<%= BASE_URL %>/src/img/logo_hospital.png" alt="Hospital de Curepto">
+            <span class="admin-brand-title">Hospital de Curepto</span>
+        </a>
+
+        <button type="button"
+                class="admin-menu-toggle"
+                id="adminMenuToggle"
+                aria-label="Abrir menú"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="admin-menu" id="adminMenu" aria-label="Navegación administrativa">
+            <a href="<%= BASE_URL %>/admin/index_adm.php">Usuarios</a>
+            <a href="<%= BASE_URL %>/admin/galeria_adm.php">Galería</a>
+            <a href="<%= BASE_URL %>/admin/inicio_adm.php">Inicio</a>
+            <a href="<%= BASE_URL %>/admin/quienessomos_adm.php">Quiénes somos</a>
+            <a href="<%= BASE_URL %>/admin/intranet_adm.php">Administrar Intranet</a>
+            <a href="<%= BASE_URL %>/admin/campus_adm.php" class="active">Campus Virtual</a>
+            <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php" class="admin-mobile-logout">
+                <button type="submit" name="cerrar_sesion" value="1" class="logout-btn">Cerrar sesión</button>
+            </form>
+        </nav>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php" class="admin-logout-form">
+            <button type="submit" name="cerrar_sesion" value="1" class="logout-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="admin-container">
+
+    <section class="admin-hero" aria-label="Encabezado de administración del Campus Virtual">
+        <div>
+            <span class="admin-hero-kicker">Panel Administrativo · Flujo de Capacitación</span>
+            <h1>Gestión del Campus Virtual</h1>
+            <p>Organiza cada capacitación paso a paso: primero crea el curso, luego adjunta sus documentos y materiales, y finaliza con las preguntas de evaluación.</p>
+        </div>
+
+        <div class="admin-hero-actions">
+            <% if (paso === 'cursos') { %>
+                <a href="#form-curso" class="hero-action-primary">
+                    <span>Nuevo curso</span>
+                </a>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="hero-action-secondary">
+                    <span>Ir a Documentación</span>
+                </a>
+            <% } else if (paso === 'documentos') { %>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>" class="hero-action-primary">
+                    <span>Ir a Evaluación</span>
+                </a>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="hero-action-secondary">
+                    <span>Volver a Cursos</span>
+                </a>
+            <% } else if (paso === 'preguntas') { %>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="hero-action-primary">
+                    <span>Ver todos los cursos</span>
+                </a>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="hero-action-secondary">
+                    <span>Volver a Documentación</span>
+                </a>
+            <% } else { %>
+                <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="hero-action-primary">
+                    <span>Volver a Cursos</span>
+                </a>
+            <% } %>
+        </div>
+    </section>
+
+    <section class="admin-kpis" aria-label="Resumen del Campus Virtual">
+        <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="admin-kpi-card <%= paso === 'cursos' ? 'is-current' : '' %>">
+            <span class="admin-kpi-icon blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Cursos registrados</span>
+                <strong><%= cursos.length %></strong>
+            </div>
+        </a>
+
+        <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="admin-kpi-card <%= paso === 'documentos' ? 'is-current' : '' %>">
+            <span class="admin-kpi-icon teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Documentos y materiales</span>
+                <strong><%= documentosCurso.length %></strong>
+            </div>
+        </a>
+
+        <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>" class="admin-kpi-card <%= paso === 'preguntas' ? 'is-current' : '' %>">
+            <span class="admin-kpi-icon navy" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Preguntas de evaluación</span>
+                <strong><%= preguntas.length %></strong>
+            </div>
+        </a>
+
+        <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias" class="admin-kpi-card <%= paso === 'categorias' ? 'is-current' : '' %>">
+            <span class="admin-kpi-icon pink" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Categorías</span>
+                <strong><%= categorias.length %></strong>
+            </div>
+        </a>
+    </section>
+
+    <% if (mensaje) { %>
+        <div class="admin-alert" role="status" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span><%= mensaje %></span>
+        </div>
+    <% } %>
+
+    <nav class="campus-stepper" aria-label="Flujo de creación del Campus Virtual">
+        <div class="campus-stepper-steps">
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos"
+               class="campus-step-link <%= paso === 'cursos' ? 'is-active' : '' %>"
+               <%= paso === 'cursos' ? 'aria-current="step"' : '' %>>
+                <span class="campus-step-num">1</span>
+                <span class="campus-step-meta">
+                    <span class="campus-step-kicker">Paso 1</span>
+                    <span class="campus-step-title">Creación de Cursos</span>
+                </span>
+                <span class="campus-step-count"><%= cursos.length %></span>
+            </a>
+
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>"
+               class="campus-step-link <%= paso === 'documentos' ? 'is-active' : '' %>"
+               <%= paso === 'documentos' ? 'aria-current="step"' : '' %>>
+                <span class="campus-step-num">2</span>
+                <span class="campus-step-meta">
+                    <span class="campus-step-kicker">Paso 2</span>
+                    <span class="campus-step-title">Documentación y Materiales</span>
+                </span>
+                <span class="campus-step-count"><%= documentosCurso.length %></span>
+            </a>
+
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>"
+               class="campus-step-link <%= paso === 'preguntas' ? 'is-active' : '' %>"
+               <%= paso === 'preguntas' ? 'aria-current="step"' : '' %>>
+                <span class="campus-step-num">3</span>
+                <span class="campus-step-meta">
+                    <span class="campus-step-kicker">Paso 3</span>
+                    <span class="campus-step-title">Preguntas de Evaluación</span>
+                </span>
+                <span class="campus-step-count"><%= preguntas.length %></span>
+            </a>
+        </div>
+
+        <span class="campus-stepper-sep" aria-hidden="true"></span>
+
+        <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias"
+           class="campus-step-secondary <%= paso === 'categorias' ? 'is-active' : '' %>"
+           <%= paso === 'categorias' ? 'aria-current="page"' : '' %>>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Categorías</span>
+            <span class="campus-step-count"><%= categorias.length %></span>
+        </a>
+    </nav>
+
+    <% if (paso === 'cursos') { %>
+        <!-- =========================================================
+             PASO 1: CREACIÓN Y GESTIÓN DE CURSOS
+        ========================================================= -->
+        <section class="admin-panel-card" id="form-curso">
+            <div class="panel-card-head">
+                <div class="panel-card-title-group">
+                    <span class="panel-card-icon navy" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2><%= titulo_modulo_curso %></h2>
+                        <p>Define los datos básicos, portada y contenido principal del curso. Al guardar puedes pasar directo a subir su documentación.</p>
+                    </div>
+                </div>
+
+                <% if (form_curso_action === 'actualizar_curso') { %>
+                    <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="adm-btn-secondary">Cancelar edición</a>
+                <% } %>
+            </div>
+
+            <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php" enctype="multipart/form-data">
+                <input type="hidden" name="accion" value="<%= form_curso_action %>">
+                <input type="hidden" name="id" value="<%= curso_id_val %>">
+                <input type="hidden" name="imagen_actual" value="<%= img_val %>">
+
+                <div class="user-form-grid">
+                    <div class="campus-form-divider">
+                        <h3>Datos principales del curso</h3>
+                        <span>Información visible en el catálogo del Campus Virtual</span>
+                    </div>
+
+                    <div class="user-field">
+                        <div class="field-label-row">
+                            <label for="cur-cat">Categoría asociada</label>
+                            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias" class="field-inline-link">Gestionar categorías →</a>
+                        </div>
+                        <select id="cur-cat" name="categoria_id">
+                            <option value="">Sin categoría</option>
+                            <% categorias.forEach((cat) => { %>
+                                <option value="<%= cat.id %>" <%= String(cat_id_val) === String(cat.id) ? 'selected' : '' %>>
+                                    <%= cat.nombre %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cur-titulo">Título del curso</label>
+                        <input id="cur-titulo" type="text" name="titulo" value="<%= titulo_val %>" placeholder="Ej: Prevención de Infecciones Asociadas a la Atención en Salud" required>
+                    </div>
+
+                    <div class="user-field span-2">
+                        <label for="cur-desc">Descripción general</label>
+                        <textarea id="cur-desc" name="descripcion" rows="2" placeholder="Resume los objetivos y a quién está dirigido este curso..."><%= desc_val %></textarea>
+                    </div>
+
+                    <div class="campus-form-divider">
+                        <h3>Portada y contenido principal</h3>
+                        <span>Video, documento externo o texto introductorio</span>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cur-img">Imagen de portada</label>
+                        <% if (img_val) { %>
+                            <div class="current-thumb-box">
+                                <img src="<%= imagenUrl(img_val, 'campus') %>" alt="Portada actual del curso">
+                                <label class="user-check-toggle">
+                                    <input type="checkbox" name="eliminar_imagen">
+                                    <span>Eliminar imagen actual</span>
+                                </label>
+                            </div>
+                        <% } %>
+                        <input id="cur-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cur-tipo">Tipo de contenido principal</label>
+                        <select id="cur-tipo" name="tipo_contenido">
+                            <option value="video" <%= tipo_cont_val === 'video' ? 'selected' : '' %>>Video</option>
+                            <option value="documento" <%= tipo_cont_val === 'documento' ? 'selected' : '' %>>Documento / PDF</option>
+                            <option value="texto" <%= tipo_cont_val === 'texto' ? 'selected' : '' %>>Texto libre</option>
+                        </select>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cur-video">URL del video <span class="field-hint">(opcional)</span></label>
+                        <input id="cur-video" type="url" name="video_url" value="<%= v_url_val %>" placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cur-doc-url">URL de documento externo <span class="field-hint">(opcional)</span></label>
+                        <input id="cur-doc-url" type="text" name="documento_url" value="<%= d_url_val %>" placeholder="Enlace directo a PDF o guía en línea">
+                    </div>
+
+                    <div class="user-field span-2">
+                        <label for="cur-contenido">Contenido escrito del curso</label>
+                        <textarea id="cur-contenido" name="contenido" rows="3" placeholder="Desarrollo escrito, instrucciones o temario del curso..."><%= cont_val %></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions-bar">
+                    <div class="form-actions-left">
+                        <div class="inline-field-group">
+                            <label for="cur-duracion">Duración</label>
+                            <input id="cur-duracion" type="text" class="short-text" name="duracion" value="<%= dur_val %>" placeholder="Ej: 4 horas">
+                        </div>
+
+                        <div class="inline-field-group">
+                            <label for="cur-puntaje">Puntaje mín. (%)</label>
+                            <input id="cur-puntaje" type="number" name="puntaje_aprobacion" value="<%= punt_val %>" min="0" max="100">
+                        </div>
+
+                        <div class="inline-field-group">
+                            <label for="cur-orden">Orden</label>
+                            <input id="cur-orden" type="number" name="orden" value="<%= orden_curso_val %>">
+                        </div>
+
+                        <label class="user-check-toggle" for="cur-activo">
+                            <input id="cur-activo" type="checkbox" name="activo" <%= activo_curso_val %>>
+                            <span>Curso activo</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions-buttons">
+                        <% if (form_curso_action === 'actualizar_curso') { %>
+                            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="adm-btn-secondary">Cancelar</a>
+                        <% } %>
+                        <button type="submit" name="<%= form_curso_action %>" value="1" class="adm-btn-navy">
+                            <%= form_curso_action === 'actualizar_curso' ? 'Guardar cambios' : 'Guardar curso' %>
+                        </button>
+                        <button type="submit" name="ir_a_materiales" value="1" class="adm-btn-primary">
+                            <span>Guardar y continuar a materiales</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel-card" id="lista-cursos">
+            <div class="panel-card-head">
+                <div class="panel-card-title-group">
+                    <span class="panel-card-icon" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Cursos creados</h2>
+                        <p>Selecciona un curso para administrar su documentación o sus preguntas de evaluación.</p>
+                    </div>
+                </div>
+
+                <span class="users-count-meta" id="cursosCountMeta"><%= cursos.length %> cursos</span>
+            </div>
+
+            <% if (!cursos.length) { %>
+                <div class="users-empty-state">Aún no hay cursos creados. Completa el formulario superior para registrar el primero.</div>
+            <% } else { %>
+                <div class="users-toolbar">
+                    <div class="users-search-wrap">
+                        <span class="users-search-icon" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <input type="search" id="buscar-curso-input" class="users-search-input" placeholder="Buscar curso por título o categoría...">
+                    </div>
+                </div>
+
+                <div class="campus-course-list" id="campusCourseList">
+                    <% cursos.forEach((cur) => {
+                        const cursoActivo = Number(cur.activo) === 1;
+                    %>
+                        <article class="campus-course-row <%= String(curso_id_val) === String(cur.id) ? 'is-editing' : '' %>"
+                                 data-search="<%= (cur.titulo + ' ' + (cur.categoria_nombre || '')).toLowerCase() %>">
+                            <div class="campus-course-lead">
+                                <div class="campus-course-thumb">
+                                    <% if (cur.imagen) { %>
+                                        <img src="<%= imagenUrl(cur.imagen, 'campus') %>" alt="<%= cur.titulo %>">
+                                    <% } else { %>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                        </svg>
+                                    <% } %>
+                                </div>
+
+                                <div class="campus-course-info">
+                                    <h3><%= cur.titulo %></h3>
+                                    <div class="adm-item-meta">
+                                        <span class="adm-meta-accent"><%= cur.categoria_nombre || 'Sin categoría' %></span>
+                                        <% if (cur.duracion) { %>
+                                            <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                            <span><%= cur.duracion %></span>
+                                        <% } %>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span>Aprobación <%= cur.puntaje_aprobacion || 70 %>%</span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span><%= cur.total_documentos %> <%= cur.total_documentos === 1 ? 'material' : 'materiales' %></span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span><%= cur.total_preguntas %> <%= cur.total_preguntas === 1 ? 'pregunta' : 'preguntas' %></span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span class="<%= cursoActivo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= cursoActivo ? 'Activo' : 'Oculto' %></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="campus-course-actions">
+                                <a class="tbl-btn-flow" href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos&curso_id=<%= cur.id %>">
+                                    Materiales (<%= cur.total_documentos %>)
+                                </a>
+                                <a class="tbl-btn-flow" href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas&curso_id=<%= cur.id %>">
+                                    Evaluación (<%= cur.total_preguntas %>)
+                                </a>
+                                <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos&tipo=curso&editar=<%= cur.id %>#form-curso">Editar</a>
+                                <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/campus_adm.php?tipo=curso&eliminar=<%= cur.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+                <div class="users-empty-state is-hidden" id="cursosEmptySearch">No se encontraron cursos que coincidan con tu búsqueda.</div>
+            <% } %>
+        </section>
+
+        <div class="campus-step-footer">
+            <span class="campus-step-footer-hint">Paso 1 de 3 · Crea o elige un curso para avanzar con sus documentos de apoyo.</span>
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="adm-btn-primary">
+                <span>Siguiente: Documentación y Materiales</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
+
+    <% } else if (paso === 'documentos') { %>
+        <!-- =========================================================
+             PASO 2: DOCUMENTACIÓN Y MATERIALES POR CURSO
+        ========================================================= -->
+        <section class="campus-context-bar" aria-label="Curso activo para documentación">
+            <div class="campus-context-main">
+                <label for="context-curso-doc" class="campus-context-label">Trabajando en el curso:</label>
+                <select id="context-curso-doc" class="campus-context-select">
+                    <option value="">Todos los cursos (<%= documentosCurso.length %> materiales)</option>
+                    <% cursos.forEach((cur) => { %>
+                        <option value="<%= cur.id %>"
+                                data-docs="<%= cur.total_documentos %>"
+                                data-pregs="<%= cur.total_preguntas %>"
+                                <%= String(cursoActivoId) === String(cur.id) ? 'selected' : '' %>>
+                            <%= cur.titulo %> (<%= cur.total_documentos %> mat. · <%= cur.total_preguntas %> preg.)
+                        </option>
+                    <% }) %>
+                </select>
+                <span class="campus-context-summary" id="docContextSummary">
+                    <% if (cursoActivoObj) { %>
+                        <%= cursoActivoObj.total_documentos %> materiales · <%= cursoActivoObj.total_preguntas %> preguntas
+                    <% } else { %>
+                        <%= documentosCurso.length %> materiales totales
+                    <% } %>
+                </span>
+            </div>
+
+            <div class="campus-context-actions">
+                <a id="link-ir-preguntas-top"
+                   href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>"
+                   class="adm-btn-secondary">
+                    <span>Ir a Evaluación →</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="admin-panel-card" id="documentos-curso">
+            <div class="panel-card-head">
+                <div class="panel-card-title-group">
+                    <span class="panel-card-icon" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2><%= docCursoEditar ? 'Editar Documento del Curso' : 'Agregar Documentación o Material' %></h2>
+                        <p>Adjunta guías clínicas, manuales o presentaciones en PDF, Word, Excel, PowerPoint o CSV para el curso seleccionado.</p>
+                    </div>
+                </div>
+
+                <% if (docCursoEditar) { %>
+                    <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="adm-btn-secondary">Cancelar edición</a>
+                <% } %>
+            </div>
+
+            <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php" enctype="multipart/form-data">
+                <input type="hidden" name="accion" value="<%= docCursoEditar ? 'actualizar_documento_curso' : 'guardar_documento_curso' %>">
+                <% if (docCursoEditar) { %>
+                    <input type="hidden" name="id" value="<%= docCursoEditar.id %>">
+                <% } %>
+
+                <div class="user-form-grid">
+                    <div class="user-field">
+                        <label for="select-curso-doc">Curso correspondiente</label>
+                        <select name="curso_id" id="select-curso-doc" required>
+                            <option value="">Seleccione un curso...</option>
+                            <% cursos.forEach((cur) => { %>
+                                <option value="<%= cur.id %>" <%= String(cursoActivoId) === String(cur.id) ? 'selected' : '' %>>
+                                    <%= cur.titulo %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="doc-cur-titulo">Título del documento</label>
+                        <input id="doc-cur-titulo"
+                               type="text"
+                               name="titulo"
+                               value="<%= docCursoEditar ? docCursoEditar.titulo : '' %>"
+                               placeholder="Ej: Guía Clínica Higiene de Manos"
+                               required>
+                    </div>
+
+                    <div class="user-field span-2">
+                        <label for="doc-cur-desc">Descripción breve</label>
+                        <textarea id="doc-cur-desc" name="descripcion" rows="2" placeholder="Ej: Material de lectura previa para la evaluación del curso."><%= docCursoEditar ? docCursoEditar.descripcion : '' %></textarea>
+                    </div>
+
+                    <div class="user-field span-2">
+                        <% if (docCursoEditar) { %>
+                            <div class="current-asset-bar">
+                                <span>Archivo actual: <strong><%= docCursoEditar.nombre_original %></strong> · <%= docCursoEditar.formato %> · <%= docCursoEditar.tamano %></span>
+                                <a class="tbl-btn-download" href="<%= BASE_URL %>/curso_documento.php?id=<%= docCursoEditar.id %>">Descargar archivo actual</a>
+                            </div>
+                            <label for="doc-cur-archivo">Reemplazar archivo <span class="field-hint">(opcional)</span></label>
+                            <input id="doc-cur-archivo" type="file" name="archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.csv,.rtf,.txt">
+                        <% } else { %>
+                            <label for="doc-cur-archivo">Archivo del material</label>
+                            <input id="doc-cur-archivo" type="file" name="archivo" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.csv,.rtf,.txt" required>
+                        <% } %>
+                        <p class="field-help-text">Formatos permitidos: PDF, Word (.doc/.docx), Excel (.xls/.xlsx), PowerPoint, CSV, ODT, ODS, RTF o TXT (máx. 15 MB).</p>
+                    </div>
+                </div>
+
+                <div class="form-actions-bar">
+                    <div class="form-actions-left">
+                        <div class="inline-field-group">
+                            <label for="doc-cur-orden">Orden</label>
+                            <input id="doc-cur-orden" type="number" name="orden" value="<%= docCursoEditar ? docCursoEditar.orden : 0 %>">
+                        </div>
+
+                        <label class="user-check-toggle" for="doc-cur-activo">
+                            <input id="doc-cur-activo" type="checkbox" name="activo" <%= !docCursoEditar || docCursoEditar.activo ? 'checked' : '' %>>
+                            <span>Visible en el curso</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions-buttons">
+                        <% if (docCursoEditar) { %>
+                            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="adm-btn-secondary">Cancelar</a>
+                        <% } %>
+                        <button type="submit"
+                                name="<%= docCursoEditar ? 'actualizar_documento_curso' : 'guardar_documento_curso' %>"
+                                value="1"
+                                class="adm-btn-primary">
+                            <%= docCursoEditar ? 'Guardar cambios' : 'Subir material al curso' %>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="panel-subhead">
+                <h3>Catálogo de materiales cargados</h3>
+                <span id="docsCountLabel"><%= documentosCurso.length %> archivos</span>
+            </div>
+
+            <% if (!documentosCurso.length) { %>
+                <div class="users-empty-state">Aún no hay documentos adjuntos en los cursos.</div>
+            <% } else { %>
+                <div class="campus-doc-admin-list" id="docsAdminList">
+                    <% documentosCurso.forEach((doc) => {
+                        const fmtCls = docFmtClass(doc.formato);
+                        const activo = Number(doc.activo) === 1;
+                    %>
+                        <article class="campus-doc-admin-row doc-curso-item <%= (docCursoEditar && docCursoEditar.id === doc.id) ? 'is-editing' : '' %>"
+                                 data-curso="<%= doc.curso_id %>">
+                            <div class="campus-doc-admin-lead">
+                                <span class="adm-doc-emblem <%= fmtCls %>" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                    </svg>
+                                </span>
+
+                                <div class="campus-doc-admin-info">
+                                    <h3><%= doc.titulo %></h3>
+                                    <div class="adm-item-meta">
+                                        <span class="adm-meta-accent"><%= doc.curso_titulo %></span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span><%= doc.formato || 'DOC' %></span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span><%= doc.tamano %></span>
+                                        <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                        <span class="<%= activo ? 'adm-meta-active' : 'adm-meta-inactive' %>"><%= activo ? 'Visible' : 'Oculto' %></span>
+                                    </div>
+                                    <% if (doc.descripcion) { %>
+                                        <p><%= doc.descripcion %></p>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="campus-doc-admin-actions">
+                                <a class="tbl-btn-download" href="<%= BASE_URL %>/curso_documento.php?id=<%= doc.id %>">Descargar</a>
+                                <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos&tipo=documento_curso&editar=<%= doc.id %>#documentos-curso">Editar</a>
+                                <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/campus_adm.php?tipo=documento_curso&eliminar=<%= doc.id %>&curso_id=<%= doc.curso_id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+                <div class="users-empty-state is-hidden" id="docsFilteredEmpty">Este curso aún no tiene documentos cargados. Sube el primero usando el formulario superior.</div>
+            <% } %>
+        </section>
+
+        <div class="campus-step-footer">
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="adm-btn-secondary">
+                <span>← Volver a Paso 1: Cursos</span>
+            </a>
+            <a id="link-ir-preguntas-footer" href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>" class="adm-btn-primary">
+                <span>Continuar a Paso 3: Preguntas de Evaluación</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </div>
+
+    <% } else if (paso === 'preguntas') { %>
+        <!-- =========================================================
+             PASO 3: PREGUNTAS DE EVALUACIÓN POR CURSO
+        ========================================================= -->
+        <section class="campus-context-bar" aria-label="Curso activo para evaluación">
+            <div class="campus-context-main">
+                <label for="context-curso-preg" class="campus-context-label">Evaluación del curso:</label>
+                <select id="context-curso-preg" class="campus-context-select">
+                    <option value="">Todos los cursos (<%= preguntas.length %> preguntas)</option>
+                    <% cursos.forEach((cur) => { %>
+                        <option value="<%= cur.id %>"
+                                data-docs="<%= cur.total_documentos %>"
+                                data-pregs="<%= cur.total_preguntas %>"
+                                data-puntaje="<%= cur.puntaje_aprobacion || 70 %>"
+                                <%= String(cursoActivoId) === String(cur.id) ? 'selected' : '' %>>
+                            <%= cur.titulo %> (<%= cur.total_preguntas %> preg. · mín. <%= cur.puntaje_aprobacion || 70 %>%)
+                        </option>
+                    <% }) %>
+                </select>
+                <span class="campus-context-summary" id="pregContextSummary">
+                    <% if (cursoActivoObj) { %>
+                        <%= cursoActivoObj.total_preguntas %> preguntas · aprobación <%= cursoActivoObj.puntaje_aprobacion || 70 %>%
+                    <% } else { %>
+                        <%= preguntas.length %> preguntas totales
+                    <% } %>
+                </span>
+            </div>
+
+            <div class="campus-context-actions">
+                <a id="link-ir-documentos-top"
+                   href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>"
+                   class="adm-btn-secondary">
+                    <span>← Ver materiales</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="admin-panel-card" id="preguntas">
+            <div class="panel-card-head">
+                <div class="panel-card-title-group">
+                    <span class="panel-card-icon navy" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2><%= titulo_formulario %></h2>
+                        <p>Crea el enunciado, define las alternativas y marca cuál es la respuesta correcta del curso seleccionado.</p>
+                    </div>
+                </div>
+
+                <% if (pregunta_id_val) { %>
+                    <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>" class="adm-btn-secondary">Cancelar edición</a>
+                <% } %>
+            </div>
+
+            <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php">
+                <input type="hidden" name="accion" value="<%= form_action %>">
+                <input type="hidden" name="id" value="<%= pregunta_id_val %>">
+
+                <div class="user-form-grid cols-1">
+                    <div class="user-field">
+                        <label for="select-curso">Curso correspondiente</label>
+                        <select name="curso_id" id="select-curso" required>
+                            <option value="">Seleccione un curso...</option>
+                            <% cursos.forEach((curso) => { %>
+                                <option value="<%= curso.id %>" <%= String(cursoActivoId) === String(curso.id) ? 'selected' : '' %>>
+                                    <%= curso.titulo %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="preg-enunciado">Enunciado de la pregunta</label>
+                        <textarea id="preg-enunciado" name="pregunta" rows="3" placeholder="Escribe la pregunta que responderá el funcionario..." required><%= pregunta_txt_val %></textarea>
+                    </div>
+
+                    <div class="user-field">
+                        <label>Opciones / Alternativas <span class="field-hint">(marca el círculo de la respuesta correcta)</span></label>
+
+                        <div class="adm-alternativas-list">
+                            <% for (let i = 0; i < 5; i++) { %>
+                                <div class="adm-alternativa-row">
+                                    <input type="radio"
+                                           name="correcta_indice"
+                                           value="<%= i %>"
+                                           aria-label="Marcar opción <%= String.fromCharCode(65 + i) %> como correcta"
+                                           <%= Number(correcta_indice_val) === i ? 'checked' : '' %>>
+                                    <input type="text"
+                                           name="respuestas[]"
+                                           value="<%= respuestas_val[i] || '' %>"
+                                           placeholder="Opción <%= String.fromCharCode(65 + i) %><%= i >= 2 ? ' (Opcional)' : '' %>"
+                                           <%= i < 2 ? 'required' : '' %>>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-bar">
+                    <div class="form-actions-left">
+                        <div class="inline-field-group">
+                            <label for="preg-tipo">Tipo</label>
+                            <select id="preg-tipo" name="tipo">
+                                <option value="alternativa" <%= tipo_val === 'alternativa' ? 'selected' : '' %>>Alternativa</option>
+                                <option value="verdadero_falso" <%= tipo_val === 'verdadero_falso' ? 'selected' : '' %>>Verdadero / Falso</option>
+                            </select>
+                        </div>
+
+                        <div class="inline-field-group">
+                            <label for="preg-orden">Orden</label>
+                            <input id="preg-orden" type="number" name="orden" value="<%= orden_val %>">
+                        </div>
+
+                        <label class="user-check-toggle" for="preg-activo">
+                            <input id="preg-activo" type="checkbox" name="activo" <%= activo_val %>>
+                            <span>Pregunta activa</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions-buttons">
+                        <% if (pregunta_id_val) { %>
+                            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas<%= qsCurso %>" class="adm-btn-secondary">Cancelar</a>
+                        <% } %>
+                        <button type="submit" name="<%= form_action %>" value="1" class="adm-btn-primary"><%= texto_boton %></button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="panel-subhead">
+                <h3>Banco de preguntas registradas</h3>
+                <span id="pregsCountLabel"><%= preguntas.length %> preguntas</span>
+            </div>
+
+            <% if (!preguntas.length) { %>
+                <div class="users-empty-state">Aún no hay preguntas de evaluación registradas.</div>
+            <% } else { %>
+                <div class="adm-items-grid cols-2" id="preguntasGrid">
+                    <% preguntas.forEach((p) => { %>
+                        <article class="adm-item-card pregunta-item <%= String(pregunta_id_val) === String(p.id) ? 'is-editing' : '' %>" data-curso="<%= p.curso_id %>">
+                            <div class="adm-item-body">
+                                <div class="adm-item-meta">
+                                    <span class="adm-meta-accent"><%= p.curso_titulo %></span>
+                                    <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                    <span>Orden <%= p.orden || 0 %></span>
+                                </div>
+
+                                <h3><%= p.pregunta %></h3>
+
+                                <ul class="adm-respuestas-preview">
+                                    <% (respuestasPorPregunta[p.id] || []).forEach((r) => { %>
+                                        <li>
+                                            <%= r.respuesta %>
+                                            <% if (r.correcta) { %>
+                                                <span class="adm-respuesta-ok">· Correcta</span>
+                                            <% } %>
+                                        </li>
+                                    <% }) %>
+                                </ul>
+
+                                <div class="adm-item-actions">
+                                    <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/campus_adm.php?paso=preguntas&tipo=pregunta&editar=<%= p.id %>#preguntas">Editar</a>
+                                    <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/campus_adm.php?tipo=pregunta&eliminar=<%= p.id %>&curso_id=<%= p.curso_id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                                </div>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+                <div class="users-empty-state is-hidden" id="pregsFilteredEmpty">Este curso aún no tiene preguntas de evaluación. Crea la primera en el formulario superior.</div>
+            <% } %>
+        </section>
+
+        <div class="campus-step-footer">
+            <a id="link-ir-documentos-footer" href="<%= BASE_URL %>/admin/campus_adm.php?paso=documentos<%= qsCurso %>" class="adm-btn-secondary">
+                <span>← Volver a Paso 2: Documentación</span>
+            </a>
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="adm-btn-navy">
+                <span>Finalizar y ver Cursos</span>
+            </a>
+        </div>
+
+    <% } else { %>
+        <!-- =========================================================
+             GESTIÓN DE CATEGORÍAS / ÁREAS DE CAPACITACIÓN
+        ========================================================= -->
+        <section class="admin-panel-card" id="categorias">
+            <div class="panel-card-head">
+                <div class="panel-card-title-group">
+                    <span class="panel-card-icon" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2><%= titulo_modulo_cat %></h2>
+                        <p>Agrupa los cursos del Campus Virtual en áreas temáticas de capacitación.</p>
+                    </div>
+                </div>
+
+                <% if (form_cat_action === 'actualizar_categoria') { %>
+                    <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias" class="adm-btn-secondary">Cancelar edición</a>
+                <% } %>
+            </div>
+
+            <form method="POST" action="<%= BASE_URL %>/admin/campus_adm.php">
+                <input type="hidden" name="accion" value="<%= form_cat_action %>">
+                <input type="hidden" name="id" value="<%= cat_id_editar %>">
+
+                <div class="user-form-grid cols-1">
+                    <div class="user-field">
+                        <label for="cat-nombre">Nombre de la categoría</label>
+                        <input id="cat-nombre" type="text" name="nombre" value="<%= nombre_cat_val %>" placeholder="Ej: Protocolos IAAS" required>
+                    </div>
+
+                    <div class="user-field">
+                        <label for="cat-desc">Descripción</label>
+                        <textarea id="cat-desc" name="descripcion" rows="2" placeholder="Breve resumen de lo que aborda..."><%= desc_cat_val %></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions-bar">
+                    <div class="form-actions-left">
+                        <div class="inline-field-group">
+                            <label for="cat-icono">Ícono</label>
+                            <input id="cat-icono" type="text" class="short-text" name="icono" value="<%= icono_cat_val %>">
+                        </div>
+
+                        <div class="inline-field-group">
+                            <label for="cat-orden">Orden</label>
+                            <input id="cat-orden" type="number" name="orden" value="<%= orden_cat_val %>">
+                        </div>
+
+                        <label class="user-check-toggle" for="cat-activo">
+                            <input id="cat-activo" type="checkbox" name="activo" <%= activo_cat_val %>>
+                            <span>Activa</span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions-buttons">
+                        <% if (form_cat_action === 'actualizar_categoria') { %>
+                            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias" class="adm-btn-secondary">Cancelar</a>
+                        <% } %>
+                        <button type="submit" name="<%= form_cat_action %>" value="1" class="adm-btn-primary">Guardar categoría</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="panel-subhead">
+                <h3>Categorías existentes</h3>
+                <span><%= categorias.length %> áreas</span>
+            </div>
+
+            <div class="adm-items-grid">
+                <% categorias.forEach((cat) => { %>
+                    <article class="adm-item-card <%= String(cat_id_editar) === String(cat.id) ? 'is-editing' : '' %>">
+                        <div class="adm-item-icon-band">
+                            <span class="adm-doc-emblem"><%= cat.icono || '•' %></span>
+                            <span class="adm-doc-fmt-label"><%= cat.total_cursos %> <%= cat.total_cursos === 1 ? 'curso' : 'cursos' %> · Orden <%= cat.orden || 0 %></span>
+                        </div>
+
+                        <div class="adm-item-body">
+                            <h3><%= cat.nombre %></h3>
+                            <% if (cat.descripcion) { %>
+                                <p><%= cat.descripcion %></p>
+                            <% } %>
+
+                            <div class="adm-item-actions">
+                                <a class="tbl-btn-edit" href="<%= BASE_URL %>/admin/campus_adm.php?paso=categorias&tipo=categoria&editar=<%= cat.id %>#categorias">Editar</a>
+                                <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/campus_adm.php?tipo=categoria&eliminar=<%= cat.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                            </div>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+
+        <div class="campus-step-footer">
+            <a href="<%= BASE_URL %>/admin/campus_adm.php?paso=cursos" class="adm-btn-secondary">
+                <span>← Volver a Paso 1: Creación de Cursos</span>
+            </a>
+        </div>
+    <% } %>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const baseAdminUrl = "<%= BASE_URL %>/admin/campus_adm.php";
+
+    /* --- Paso 1: Buscador en vivo de cursos --- */
+    const buscarCursoInput = document.getElementById("buscar-curso-input");
+    const courseRows = document.querySelectorAll("#campusCourseList .campus-course-row");
+    const cursosCountMeta = document.getElementById("cursosCountMeta");
+    const cursosEmptySearch = document.getElementById("cursosEmptySearch");
+
+    if (buscarCursoInput && courseRows.length) {
+        buscarCursoInput.addEventListener("input", function () {
+            const q = buscarCursoInput.value.trim().toLowerCase();
+            let visibles = 0;
+
+            courseRows.forEach(function (row) {
+                const hay = (row.getAttribute("data-search") || "").includes(q);
+                row.style.display = hay ? "flex" : "none";
+                if (hay) visibles += 1;
+            });
+
+            if (cursosCountMeta) {
+                cursosCountMeta.textContent = visibles + (visibles === 1 ? " curso" : " cursos");
+            }
+            if (cursosEmptySearch) {
+                cursosEmptySearch.classList.toggle("is-hidden", visibles > 0);
+            }
+        });
+    }
+
+    /* --- Paso 2: Curso activo sincronizado para Documentación --- */
+    const contextCursoDoc = document.getElementById("context-curso-doc");
+    const selectCursoDoc = document.getElementById("select-curso-doc");
+    const docsItems = document.querySelectorAll(".doc-curso-item");
+    const docsCountLabel = document.getElementById("docsCountLabel");
+    const docsFilteredEmpty = document.getElementById("docsFilteredEmpty");
+    const docContextSummary = document.getElementById("docContextSummary");
+    const linkPregTop = document.getElementById("link-ir-preguntas-top");
+    const linkPregFooter = document.getElementById("link-ir-preguntas-footer");
+
+    function aplicarFiltroDocs(cursoId) {
+        let visibles = 0;
+        docsItems.forEach(function (item) {
+            const show = !cursoId || item.getAttribute("data-curso") === cursoId;
+            item.classList.toggle("is-hidden", !show);
+            if (show) visibles += 1;
+        });
+
+        if (docsCountLabel) {
+            docsCountLabel.textContent = visibles + (visibles === 1 ? " archivo" : " archivos");
+        }
+        if (docsFilteredEmpty) {
+            docsFilteredEmpty.classList.toggle("is-hidden", visibles > 0);
+        }
+
+        const qs = cursoId ? "&curso_id=" + encodeURIComponent(cursoId) : "";
+        if (linkPregTop) linkPregTop.href = baseAdminUrl + "?paso=preguntas" + qs;
+        if (linkPregFooter) linkPregFooter.href = baseAdminUrl + "?paso=preguntas" + qs;
+
+        if (docContextSummary && contextCursoDoc) {
+            const opt = contextCursoDoc.options[contextCursoDoc.selectedIndex];
+            if (opt && opt.value) {
+                const d = opt.getAttribute("data-docs") || "0";
+                const p = opt.getAttribute("data-pregs") || "0";
+                docContextSummary.textContent = d + " materiales · " + p + " preguntas";
+            } else {
+                docContextSummary.textContent = docsItems.length + " materiales totales";
+            }
+        }
+    }
+
+    if (contextCursoDoc || selectCursoDoc) {
+        const initialDocCurso = (contextCursoDoc && contextCursoDoc.value) || (selectCursoDoc && selectCursoDoc.value) || "";
+        aplicarFiltroDocs(initialDocCurso);
+
+        if (contextCursoDoc) {
+            contextCursoDoc.addEventListener("change", function () {
+                const val = contextCursoDoc.value;
+                if (selectCursoDoc) selectCursoDoc.value = val;
+                aplicarFiltroDocs(val);
+            });
+        }
+        if (selectCursoDoc) {
+            selectCursoDoc.addEventListener("change", function () {
+                const val = selectCursoDoc.value;
+                if (contextCursoDoc) contextCursoDoc.value = val;
+                aplicarFiltroDocs(val);
+            });
+        }
+    }
+
+    /* --- Paso 3: Curso activo sincronizado para Preguntas --- */
+    const contextCursoPreg = document.getElementById("context-curso-preg");
+    const selectCurso = document.getElementById("select-curso");
+    const preguntas = document.querySelectorAll(".pregunta-item");
+    const pregsCountLabel = document.getElementById("pregsCountLabel");
+    const pregsFilteredEmpty = document.getElementById("pregsFilteredEmpty");
+    const pregContextSummary = document.getElementById("pregContextSummary");
+    const linkDocsTop = document.getElementById("link-ir-documentos-top");
+    const linkDocsFooter = document.getElementById("link-ir-documentos-footer");
+
+    function aplicarFiltroPreguntas(cursoId) {
+        let visibles = 0;
+        preguntas.forEach(function (pregunta) {
+            const show = !cursoId || pregunta.getAttribute("data-curso") === cursoId;
+            pregunta.style.display = show ? "flex" : "none";
+            if (show) visibles += 1;
+        });
+
+        if (pregsCountLabel) {
+            pregsCountLabel.textContent = visibles + (visibles === 1 ? " pregunta" : " preguntas");
+        }
+        if (pregsFilteredEmpty) {
+            pregsFilteredEmpty.classList.toggle("is-hidden", visibles > 0);
+        }
+
+        const qs = cursoId ? "&curso_id=" + encodeURIComponent(cursoId) : "";
+        if (linkDocsTop) linkDocsTop.href = baseAdminUrl + "?paso=documentos" + qs;
+        if (linkDocsFooter) linkDocsFooter.href = baseAdminUrl + "?paso=documentos" + qs;
+
+        if (pregContextSummary && contextCursoPreg) {
+            const opt = contextCursoPreg.options[contextCursoPreg.selectedIndex];
+            if (opt && opt.value) {
+                const p = opt.getAttribute("data-pregs") || "0";
+                const pt = opt.getAttribute("data-puntaje") || "70";
+                pregContextSummary.textContent = p + " preguntas · aprobación " + pt + "%";
+            } else {
+                pregContextSummary.textContent = preguntas.length + " preguntas totales";
+            }
+        }
+    }
+
+    if (contextCursoPreg || selectCurso) {
+        const initialPregCurso = (contextCursoPreg && contextCursoPreg.value) || (selectCurso && selectCurso.value) || "";
+        aplicarFiltroPreguntas(initialPregCurso);
+
+        if (contextCursoPreg) {
+            contextCursoPreg.addEventListener("change", function () {
+                const val = contextCursoPreg.value;
+                if (selectCurso) selectCurso.value = val;
+                aplicarFiltroPreguntas(val);
+            });
+        }
+        if (selectCurso) {
+            selectCurso.addEventListener("change", function () {
+                const val = selectCurso.value;
+                if (contextCursoPreg) contextCursoPreg.value = val;
+                aplicarFiltroPreguntas(val);
+            });
+        }
+    }
+
+    /* --- Menú móvil --- */
+    const toggle = document.getElementById("adminMenuToggle");
+    const menu = document.getElementById("adminMenu");
+    if (!toggle || !menu) return;
+
+    function cerrar() {
+        menu.classList.remove("menu-open");
+        toggle.textContent = "☰";
+        toggle.setAttribute("aria-label", "Abrir menú");
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    toggle.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const abierto = menu.classList.toggle("menu-open");
+        toggle.textContent = abierto ? "✕" : "☰";
+        toggle.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+        toggle.setAttribute("aria-expanded", abierto ? "true" : "false");
+    });
+
+    menu.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("click", cerrar);
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 1024) cerrar();
+    });
+});
+</script>
+</body>
+</html>

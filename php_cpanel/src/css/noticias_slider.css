@@ -1,0 +1,114 @@
+/* =========================
+   SLIDER NOTICIAS DESTACADAS
+   (4 noticias por vista + deslizamiento lateral)
+========================= */
+.news-header-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--gob-accent);
+}
+
+.news-header-bar h2 {
+    margin-bottom: 0;
+    border-bottom: none;
+}
+
+.news-slider-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.news-slider-counter {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gob-gray-a);
+    min-width: 42px;
+    text-align: center;
+}
+
+.news-slider-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gob-accent);
+    border-radius: 50%;
+    background: var(--gob-white);
+    color: var(--gob-tertiary);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.news-slider-btn:hover:not(:disabled) {
+    background: var(--gob-primary);
+    border-color: var(--gob-primary);
+    color: var(--gob-white);
+}
+
+.news-slider-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.news-slider-viewport {
+    overflow: hidden;
+    width: 100%;
+    touch-action: pan-y;
+}
+
+.news-slider-track {
+    display: flex;
+    width: 100%;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.news-slider-page {
+    flex: 0 0 100%;
+    min-width: 100%;
+    box-sizing: border-box;
+}
+
+.news-slider-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.news-slider-dot {
+    width: 11px;
+    height: 11px;
+    padding: 0;
+    border: 2px solid var(--gob-primary);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.news-slider-dot.active {
+    background: var(--gob-primary);
+    transform: scale(1.15);
+}
+
+@media (max-width: 768px) {
+    .news-header-bar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .news-slider-controls {
+        padding-bottom: 8px;
+    }
+}

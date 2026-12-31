@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificado - <%= certificado.titulo %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/certificado.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/responsive.css">
+</head>
+
+<body>
+
+<div class="cert-page">
+
+    <div class="certificado">
+
+        <div class="cert-header">
+            <img src="<%= BASE_URL %>/src/img/logo_hospital.png" alt="Hospital de Curepto">
+            <h1>Certificado de Aprobación</h1>
+            <p>Campus Virtual - Hospital de Curepto</p>
+        </div>
+
+        <div class="cert-body">
+            <p class="intro">Se certifica que:</p>
+
+            <h2><%= ucwords(certificado.usuario_nombre) %></h2>
+
+            <p class="run">RUN: <%= certificado.usuario_run %></p>
+
+            <p class="texto">
+                Ha aprobado satisfactoriamente el curso:
+            </p>
+
+            <h3><%= certificado.titulo %></h3>
+
+            <p class="fecha">
+                Emitido con fecha <%= fechaEmision %>
+            </p>
+        </div>
+
+        <div class="cert-footer">
+            <div>
+                <strong>Código de certificado</strong>
+                <span><%= codigo %></span>
+            </div>
+
+            <div class="firma">
+                <span></span>
+                <strong>Hospital de Curepto</strong>
+                <small>Campus Virtual Institucional</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="cert-actions">
+        <a href="<%= BASE_URL %>/campus.php">← Volver al Campus</a>
+        <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+</div>
+
+</body>
+</html>

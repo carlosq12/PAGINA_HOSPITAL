@@ -1,0 +1,8 @@
+# Los documentos privados solo se descargan autenticados vía intranet_documento.php y curso_documento.php
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

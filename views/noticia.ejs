@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= noticia.titulo %> - Hospital de Curepto</title>
+    <meta name="description" content="<%= noticia.resumen %>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/hospital.css?v=6">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/responsive.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/noticia_editorial.css?v=1">
+</head>
+
+<body class="noticia-page">
+
+<div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-bar" id="readingProgressBar"></div>
+</div>
+
+<header class="topbar">
+    <div class="container nav-container">
+        <a href="<%= BASE_URL %>/index.php" class="brand">
+            <img class="brand-img" src="<%= BASE_URL %>/src/img/logo_hospital.png" alt="Hospital de Curepto">
+        </a>
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                aria-label="Abrir menú"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="menu" id="menuPrincipal">
+            <a href="<%= BASE_URL %>/index.php">Inicio</a>
+            <a href="<%= BASE_URL %>/quienessomos.php">¿Quiénes somos?</a>
+            <a href="<%= BASE_URL %>/index.php#noticias">Noticias</a>
+            <a href="<%= BASE_URL %>/galeria.php">Galería</a>
+            <a href="<%= BASE_URL %>/index.php#contacto">Contacto</a>
+            <a href="<%= BASE_URL %>/login.php" class="login-icon" aria-label="Panel de Administración">👤</a>
+        </nav>
+    </div>
+</header>
+
+<%
+    const imgNoticia = imagenUrl(noticia.imagen);
+    const categoriaNoticia = (noticia.categoria || 'Institucional').trim();
+    const parrafos = String(noticia.contenido || '')
+        .split(/\r?\n\s*\r?\n/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+%>
+
+<main class="container noticia-main">
+
+    <header class="editorial-header">
+        <nav class="editorial-breadcrumb" aria-label="Ruta de navegación">
+            <a href="<%= BASE_URL %>/index.php">Inicio</a>
+            <span class="editorial-breadcrumb-sep" aria-hidden="true">/</span>
+            <a href="<%= BASE_URL %>/index.php#noticias">Noticias</a>
+            <span class="editorial-breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="editorial-breadcrumb-current"><%= categoriaNoticia %></span>
+        </nav>
+
+        <div class="editorial-meta-line">
+            <span class="editorial-category-text"><%= categoriaNoticia %></span>
+            <span class="editorial-meta-sep" aria-hidden="true">·</span>
+            <time datetime="<%= noticia.fecha %>"><%= formatFecha(noticia.fecha) %></time>
+            <span class="editorial-meta-sep" aria-hidden="true">·</span>
+            <span><%= tiempoLectura %> min de lectura</span>
+        </div>
+
+        <h1 class="editorial-title"><%= noticia.titulo %></h1>
+
+        <% if (noticia.resumen) { %>
+            <p class="editorial-deck"><%= noticia.resumen %></p>
+        <% } %>
+
+        <div class="editorial-utility-bar">
+            <div class="editorial-byline">
+                <span class="editorial-byline-emblem" aria-hidden="true">
+                    <img src="<%= BASE_URL %>/src/img/logo_hospital.png" alt="">
+                </span>
+                <div class="editorial-byline-text">
+                    <span class="editorial-byline-author">Hospital de Curepto</span>
+                    <span class="editorial-byline-role">Comunicaciones Institucionales · Servicio de Salud Maule</span>
+                </div>
+            </div>
+
+            <div class="editorial-tools">
+                <div class="editorial-font-group" role="group" aria-label="Ajustar tamaño del texto">
+                    <button type="button" class="editorial-font-btn" id="btnFontDown" aria-label="Reducir tamaño de letra">A-</button>
+                    <button type="button" class="editorial-font-btn" id="btnFontUp" aria-label="Aumentar tamaño de letra">A+</button>
+                </div>
+
+                <button type="button" class="editorial-tool-btn" id="btnCompartirNoticia">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    <span id="labelCompartir">Copiar enlace</span>
+                </button>
+
+                <button type="button" class="editorial-tool-btn" id="btnImprimirNoticia">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Imprimir</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <% if (imgNoticia) { %>
+        <figure class="editorial-hero-figure">
+            <div class="editorial-hero-frame"
+                 id="heroImageTrigger"
+                 tabindex="0"
+                 role="button"
+                 aria-label="Ampliar fotografía de la noticia">
+                <img src="<%= imgNoticia %>"
+                     alt="<%= noticia.titulo %>"
+                     referrerPolicy="no-referrer">
+                <span class="editorial-zoom-hint" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    Ampliar fotografía
+                </span>
+            </div>
+            <figcaption class="editorial-hero-caption">
+                <span>Registro institucional · <%= noticia.titulo %></span>
+                <span>Hospital de Curepto · <%= categoriaNoticia %></span>
+            </figcaption>
+        </figure>
+    <% } %>
+
+    <div class="editorial-layout">
+        <article class="editorial-article-body" id="cuerpoNoticia">
+            <div class="editorial-prose" id="editorialProse">
+                <% if (parrafos.length > 0) { %>
+                    <% parrafos.forEach((p) => { %>
+                        <p><%- nl2br(p) %></p>
+                    <% }) %>
+                <% } else if (noticia.resumen) { %>
+                    <p><%= noticia.resumen %></p>
+                <% } %>
+            </div>
+
+            <div class="editorial-article-footer">
+                <% if (noticiaAnterior || noticiaSiguiente) { %>
+                    <nav class="editorial-prev-next" aria-label="Otras publicaciones">
+                        <% if (noticiaAnterior) { %>
+                            <a href="<%= BASE_URL %>/noticia.php?id=<%= noticiaAnterior.id %>" class="editorial-nav-card">
+                                <span class="editorial-nav-label">← Noticia anterior</span>
+                                <span class="editorial-nav-title"><%= noticiaAnterior.titulo %></span>
+                            </a>
+                        <% } else { %>
+                            <div></div>
+                        <% } %>
+
+                        <% if (noticiaSiguiente) { %>
+                            <a href="<%= BASE_URL %>/noticia.php?id=<%= noticiaSiguiente.id %>" class="editorial-nav-card is-next">
+                                <span class="editorial-nav-label">Noticia siguiente →</span>
+                                <span class="editorial-nav-title"><%= noticiaSiguiente.titulo %></span>
+                            </a>
+                        <% } %>
+                    </nav>
+                <% } %>
+
+                <div class="editorial-back-row">
+                    <a href="<%= BASE_URL %>/index.php#noticias" class="editorial-back-btn">
+                        ← Volver a noticias
+                    </a>
+
+                    <a href="<%= BASE_URL %>/galeria.php" class="editorial-gallery-link">
+                        Explorar galería fotográfica →
+                    </a>
+                </div>
+            </div>
+        </article>
+
+        <aside class="editorial-sidebar" aria-label="Información de la publicación">
+            <section class="editorial-side-block">
+                <h2 class="editorial-side-title">Ficha de publicación</h2>
+                <dl class="editorial-facts-list">
+                    <div class="editorial-fact-row">
+                        <dt>Sección</dt>
+                        <dd><%= categoriaNoticia %></dd>
+                    </div>
+                    <div class="editorial-fact-row">
+                        <dt>Fecha</dt>
+                        <dd><%= formatFecha(noticia.fecha) %></dd>
+                    </div>
+                    <div class="editorial-fact-row">
+                        <dt>Lectura</dt>
+                        <dd><%= tiempoLectura %> min</dd>
+                    </div>
+                    <div class="editorial-fact-row">
+                        <dt>Fuente</dt>
+                        <dd>Hospital de Curepto</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <% if (relacionadas && relacionadas.length > 0) { %>
+                <section class="editorial-side-block">
+                    <h2 class="editorial-side-title">También te puede interesar</h2>
+                    <div class="editorial-side-news-list">
+                        <% relacionadas.forEach((rel) => { %>
+                            <a href="<%= BASE_URL %>/noticia.php?id=<%= rel.id %>" class="editorial-side-news-item">
+                                <span class="editorial-side-thumb">
+                                    <img src="<%= imagenUrl(rel.imagen) %>"
+                                         alt="<%= rel.titulo %>"
+                                         loading="lazy"
+                                         referrerPolicy="no-referrer">
+                                </span>
+                                <span>
+                                    <span class="editorial-side-news-meta"><%= formatFecha(rel.fecha) %></span>
+                                    <span class="editorial-side-news-title"><%= rel.titulo %></span>
+                                </span>
+                            </a>
+                        <% }) %>
+                    </div>
+                </section>
+            <% } %>
+
+            <section class="editorial-side-block">
+                <h2 class="editorial-side-title">Información a la comunidad</h2>
+                <p class="editorial-contact-note">
+                    ¿Tienes consultas sobre actividades, campañas o prestaciones del establecimiento?
+                </p>
+                <div class="editorial-contact-links">
+                    <% if (contacto && contacto.telefono) { %>
+                        <a href="tel:<%= contacto.telefono.replace(/[^+\d]/g, '') %>"><%= contacto.telefono %></a>
+                    <% } %>
+                    <% if (contacto && contacto.correo) { %>
+                        <a href="mailto:<%= contacto.correo %>"><%= contacto.correo %></a>
+                    <% } %>
+                    <a href="<%= BASE_URL %>/index.php#contacto">Ver ubicación y horarios →</a>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <% if (relacionadas && relacionadas.length > 0) { %>
+        <section class="editorial-related-section" aria-labelledby="tituloOtrasNoticias">
+            <div class="editorial-related-head">
+                <h2 id="tituloOtrasNoticias">Otras noticias del Hospital</h2>
+                <a href="<%= BASE_URL %>/index.php#noticias" class="editorial-gallery-link">Ver todas →</a>
+            </div>
+
+            <div class="editorial-related-grid">
+                <% relacionadas.forEach((rel) => { %>
+                    <a href="<%= BASE_URL %>/noticia.php?id=<%= rel.id %>" class="editorial-related-card">
+                        <div class="editorial-related-media">
+                            <img src="<%= imagenUrl(rel.imagen) %>"
+                                 alt="<%= rel.titulo %>"
+                                 loading="lazy"
+                                 referrerPolicy="no-referrer">
+                        </div>
+                        <div class="editorial-related-body">
+                            <div class="editorial-related-meta">
+                                <span class="editorial-related-cat"><%= rel.categoria || 'Institucional' %></span>
+                                <span aria-hidden="true">·</span>
+                                <span><%= formatFecha(rel.fecha) %></span>
+                            </div>
+                            <h3><%= rel.titulo %></h3>
+                            <p><%= rel.resumen %></p>
+                            <span class="editorial-related-cta">Leer noticia →</span>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        </section>
+    <% } %>
+
+</main>
+
+<footer class="footer">
+    <div class="container footer-content">
+        <div>
+            <h3><%= (contacto && contacto.nombre) ? contacto.nombre : 'Hospital de Curepto' %></h3>
+            <p>Servicio de Salud Maule</p>
+        </div>
+
+        <p>© 2026 Hospital de Curepto. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<% if (imgNoticia) { %>
+    <div class="noticia-lightbox" id="noticiaLightbox" role="dialog" aria-modal="true" aria-label="Fotografía ampliada">
+        <button type="button" class="noticia-lightbox-close" id="btnCerrarNoticiaLightbox" aria-label="Cerrar imagen">&times;</button>
+        <div class="noticia-lightbox-inner" id="noticiaLightboxInner">
+            <img src="<%= imgNoticia %>" alt="<%= noticia.titulo %>" referrerPolicy="no-referrer">
+            <p class="noticia-lightbox-caption"><%= noticia.titulo %></p>
+        </div>
+    </div>
+<% } %>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    /* --- Menú móvil --- */
+    const menuToggle = document.getElementById("menuToggle");
+    const menu = document.getElementById("menuPrincipal");
+    if (menuToggle && menu) {
+        function cerrarMenu() {
+            menu.classList.remove("menu-open");
+            menuToggle.textContent = "☰";
+            menuToggle.setAttribute("aria-label", "Abrir menú");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+
+        menuToggle.addEventListener("click", function (evento) {
+            evento.stopPropagation();
+            const abierto = menu.classList.toggle("menu-open");
+            menuToggle.textContent = abierto ? "✕" : "☰";
+            menuToggle.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+            menuToggle.setAttribute("aria-expanded", abierto ? "true" : "false");
+        });
+
+        document.querySelectorAll("#menuPrincipal a").forEach(function (item) {
+            item.addEventListener("click", cerrarMenu);
+        });
+
+        menu.addEventListener("click", function (evento) {
+            evento.stopPropagation();
+        });
+
+        document.addEventListener("click", cerrarMenu);
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 1024) cerrarMenu();
+        });
+    }
+
+    /* --- Barra de progreso de lectura --- */
+    const progressBar = document.getElementById("readingProgressBar");
+    const articleBody = document.getElementById("cuerpoNoticia");
+    let progressRaf = 0;
+
+    function updateReadingProgress() {
+        progressRaf = 0;
+        if (!progressBar || !articleBody) return;
+        const rect = articleBody.getBoundingClientRect();
+        const total = Math.max(articleBody.offsetHeight - window.innerHeight * 0.45, 1);
+        const passed = Math.max(0, window.innerHeight * 0.35 - rect.top);
+        const ratio = Math.max(0, Math.min(1, passed / total));
+        progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+
+    window.addEventListener("scroll", function () {
+        if (!progressRaf) progressRaf = window.requestAnimationFrame(updateReadingProgress);
+    }, { passive: true });
+    window.addEventListener("resize", updateReadingProgress, { passive: true });
+    updateReadingProgress();
+
+    /* --- Tamaño de lectura accesible (A- / A+) --- */
+    const prose = document.getElementById("editorialProse");
+    const btnDown = document.getElementById("btnFontDown");
+    const btnUp = document.getElementById("btnFontUp");
+    let fontSizePx = 17;
+
+    function applyFontSize() {
+        if (prose) prose.style.setProperty("--reading-size", fontSizePx + "px");
+    }
+
+    if (btnDown) {
+        btnDown.addEventListener("click", function () {
+            fontSizePx = Math.max(15, fontSizePx - 1.5);
+            applyFontSize();
+        });
+    }
+    if (btnUp) {
+        btnUp.addEventListener("click", function () {
+            fontSizePx = Math.min(22, fontSizePx + 1.5);
+            applyFontSize();
+        });
+    }
+
+    /* --- Copiar enlace & Imprimir --- */
+    const btnCompartir = document.getElementById("btnCompartirNoticia");
+    const labelCompartir = document.getElementById("labelCompartir");
+    if (btnCompartir && labelCompartir) {
+        btnCompartir.addEventListener("click", function () {
+            const url = window.location.href;
+            const onCopied = function () {
+                btnCompartir.classList.add("is-copied");
+                labelCompartir.textContent = "Enlace copiado";
+                setTimeout(function () {
+                    btnCompartir.classList.remove("is-copied");
+                    labelCompartir.textContent = "Copiar enlace";
+                }, 2200);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(onCopied).catch(function () {});
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand("copy"); onCopied(); } catch (_) {}
+                document.body.removeChild(ta);
+            }
+        });
+    }
+
+    const btnImprimir = document.getElementById("btnImprimirNoticia");
+    if (btnImprimir) {
+        btnImprimir.addEventListener("click", function () {
+            window.print();
+        });
+    }
+
+    /* --- Ampliación de fotografía --- */
+    const heroTrigger = document.getElementById("heroImageTrigger");
+    const lightbox = document.getElementById("noticiaLightbox");
+    const lightboxInner = document.getElementById("noticiaLightboxInner");
+    const btnCerrarLb = document.getElementById("btnCerrarNoticiaLightbox");
+
+    function abrirLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+    }
+
+    function cerrarLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove("is-open");
+        document.body.style.overflow = "";
+    }
+
+    if (heroTrigger) {
+        heroTrigger.addEventListener("click", abrirLightbox);
+        heroTrigger.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                abrirLightbox();
+            }
+        });
+    }
+    if (btnCerrarLb) btnCerrarLb.addEventListener("click", cerrarLightbox);
+    if (lightbox) lightbox.addEventListener("click", cerrarLightbox);
+    if (lightboxInner) {
+        lightboxInner.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+    }
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lightbox && lightbox.classList.contains("is-open")) {
+            cerrarLightbox();
+        }
+    });
+});
+</script>
+</body>
+</html>

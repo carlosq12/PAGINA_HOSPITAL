@@ -1,0 +1,722 @@
+/* =========================================================
+   RESPONSIVE UNIFICADO (TABLET Y CELULAR <= 1024px)
+   En PC (> 1024px) mantiene el diseño original intacto.
+   En Tablet y Celular muestra solo un botón circular flotante
+   que despliega hacia abajo un menú elegante en azul institucional.
+========================================================= */
+
+.admin-menu-toggle,
+.intranet-menu-toggle,
+.intranet-mobile-drawer,
+.admin-mobile-logout {
+    display: none;
+}
+
+@media (min-width: 1025px) {
+    .topbar {
+        background: rgba(255, 255, 255, 0.68) !important;
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        border-bottom: 1px solid rgba(217, 46, 94, 0.2);
+        box-shadow: 0 4px 18px rgba(10, 19, 45, 0.08);
+    }
+
+    .topbar .menu a.login-icon {
+        font-size: 0 !important;
+        line-height: 0 !important;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 2px solid #D92E5E;
+        background: rgba(217, 46, 94, 0.06);
+        color: #D92E5E !important;
+        transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    .topbar .menu a.login-icon::before {
+        content: "" !important;
+        display: block;
+        width: 20px;
+        height: 20px;
+        margin: 0 !important;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D92E5E' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
+
+    .topbar .menu a.login-icon:hover,
+    .topbar .menu a.login-icon:focus {
+        background: #D92E5E !important;
+        box-shadow: 0 4px 12px rgba(217, 46, 94, 0.32);
+        transform: translateY(-1px);
+        text-decoration: none !important;
+    }
+
+    .topbar .menu a.login-icon:hover::before,
+    .topbar .menu a.login-icon:focus::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
+    }
+}
+
+@keyframes menuDropDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 1024px) {
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    /* ---------------------------------
+       1. MENÚ PÚBLICO (TABLET Y CELULAR)
+       Botón circular flotante + desplegable institucional
+    --------------------------------- */
+    .topbar {
+        position: fixed !important;
+        top: 14px !important;
+        right: 14px !important;
+        left: auto !important;
+        z-index: 1000;
+        width: auto !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        pointer-events: none;
+    }
+
+    .topbar .nav-container {
+        position: relative;
+        width: auto !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 0 !important;
+    }
+
+    /* Ocultar el logo en móvil y tablet para dejar solo el botón circular */
+    .topbar .nav-container .brand {
+        display: none !important;
+    }
+
+    .topbar .menu-toggle {
+        pointer-events: auto;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px !important;
+        height: 48px !important;
+        padding: 0;
+        flex-shrink: 0;
+        background: #0A132D !important;
+        color: #ffffff !important;
+        border: 2px solid rgba(255, 255, 255, 0.92) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 8px 22px rgba(10, 19, 45, 0.34) !important;
+        font-size: 21px !important;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .topbar .menu-toggle:active {
+        transform: scale(0.92);
+    }
+
+    .topbar .menu-toggle[aria-expanded="true"] {
+        background: #D92E5E !important;
+        color: #ffffff !important;
+        border-color: #ffffff !important;
+        box-shadow: 0 10px 26px rgba(217, 46, 94, 0.45) !important;
+    }
+
+    /* Desplegable elegante en azul institucional anclado bajo el botón circular */
+    .topbar .menu {
+        pointer-events: auto;
+        position: absolute !important;
+        top: calc(100% + 10px) !important;
+        right: 0 !important;
+        left: auto !important;
+        z-index: 1001;
+        display: none !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 3px !important;
+        width: 224px !important;
+        max-width: calc(100vw - 28px) !important;
+        max-height: 76vh !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin: 0 !important;
+        padding: 10px !important;
+        background: rgba(10, 19, 45, 0.95) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-top: 3px solid #D92E5E !important;
+        border-radius: 16px !important;
+        box-shadow: 0 20px 44px rgba(10, 19, 45, 0.38) !important;
+        transform-origin: top right;
+    }
+
+    .topbar .menu.menu-open {
+        display: flex !important;
+        animation: menuDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .topbar .menu a {
+        width: 100%;
+        min-height: 40px !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.95) !important;
+        text-decoration: none !important;
+        font-size: 14.5px !important;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        line-height: 1.25;
+        box-sizing: border-box;
+        transition: background 0.16s ease, color 0.16s ease, padding-left 0.16s ease;
+    }
+
+    .topbar .menu a:not(.login-icon)::after {
+        content: "›";
+        font-size: 17px;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.42);
+        transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .topbar .menu a:not(.login-icon):hover,
+    .topbar .menu a:not(.login-icon):focus {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #ffffff !important;
+        padding-left: 15px !important;
+    }
+
+    .topbar .menu a:not(.login-icon):hover::after,
+    .topbar .menu a:not(.login-icon):focus::after {
+        color: #F06A8F;
+        transform: translateX(2px);
+    }
+
+    .topbar .menu a:nth-last-child(2) {
+        border-bottom: none !important;
+    }
+
+    /* Botón destacado Iniciar Sesión con icono SVG limpio */
+    .topbar .menu .login-icon {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 42px !important;
+        margin-top: 8px !important;
+        padding: 10px 14px !important;
+        justify-content: center !important;
+        gap: 8px;
+        background: linear-gradient(135deg, #D92E5E, #b8204c) !important;
+        border: none !important;
+        border-bottom: none !important;
+        border-radius: 11px !important;
+        box-shadow: 0 6px 16px rgba(217, 46, 94, 0.36) !important;
+        font-size: 0 !important;
+        transition: filter 0.16s ease, transform 0.15s ease;
+    }
+
+    .topbar .menu .login-icon:hover,
+    .topbar .menu .login-icon:focus {
+        filter: brightness(1.08);
+        background: linear-gradient(135deg, #D92E5E, #b8204c) !important;
+    }
+
+    .topbar .menu .login-icon:active {
+        transform: scale(0.97);
+    }
+
+    .topbar .menu .login-icon::before {
+        content: "" !important;
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: 0 !important;
+        flex-shrink: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
+
+    .topbar .menu .login-icon::after {
+        content: "Iniciar sesión" !important;
+        color: #ffffff !important;
+        font-size: 14px !important;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+
+    /* Layouts públicos en tablet */
+    .home-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .side-access {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .service-grid,
+    .instagram-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .noticia-detalle h1 {
+        font-size: 30px;
+        line-height: 1.2;
+    }
+
+    /* ---------------------------------
+       2. MENÚ INTRANET / CAMPUS (TABLET Y CELULAR)
+       Botón circular flotante + desplegable institucional
+    --------------------------------- */
+    .intranet-topbar {
+        position: fixed !important;
+        top: 14px !important;
+        right: 14px !important;
+        left: auto !important;
+        z-index: 1000;
+        width: auto !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        pointer-events: none;
+    }
+
+    .intranet-nav {
+        position: relative;
+        width: auto !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 0 !important;
+    }
+
+    .intranet-brand,
+    .intranet-title,
+    .intranet-nav > .intranet-logout {
+        display: none !important;
+    }
+
+    .intranet-menu-toggle {
+        pointer-events: auto;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px !important;
+        height: 48px !important;
+        padding: 0;
+        flex-shrink: 0;
+        background: #0A132D !important;
+        color: #ffffff !important;
+        border: 2px solid rgba(255, 255, 255, 0.92) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 8px 22px rgba(10, 19, 45, 0.34) !important;
+        font-size: 21px !important;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .intranet-menu-toggle:active {
+        transform: scale(0.92);
+    }
+
+    .intranet-menu-toggle[aria-expanded="true"] {
+        background: #D92E5E !important;
+        color: #ffffff !important;
+        border-color: #ffffff !important;
+        box-shadow: 0 10px 26px rgba(217, 46, 94, 0.45) !important;
+    }
+
+    .intranet-mobile-drawer {
+        pointer-events: auto;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        left: auto;
+        z-index: 1001;
+        display: none;
+        flex-direction: column;
+        gap: 3px;
+        width: 230px;
+        max-width: calc(100vw - 28px);
+        padding: 10px;
+        background: rgba(10, 19, 45, 0.95);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-top: 3px solid #D92E5E;
+        border-radius: 16px;
+        box-shadow: 0 20px 44px rgba(10, 19, 45, 0.38);
+        transform-origin: top right;
+        box-sizing: border-box;
+    }
+
+    .intranet-mobile-drawer.menu-open {
+        display: flex !important;
+        animation: menuDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intranet-mobile-drawer a {
+        width: 100%;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.95);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        box-sizing: border-box;
+        transition: background 0.16s ease, padding-left 0.16s ease;
+    }
+
+    .intranet-mobile-drawer a:not(.drawer-danger)::after {
+        content: "›";
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.42);
+    }
+
+    .intranet-mobile-drawer a:not(.drawer-danger):hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        padding-left: 15px;
+    }
+
+    .intranet-mobile-drawer a.drawer-danger {
+        margin-top: 8px;
+        justify-content: center;
+        border: none;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #D92E5E, #b8204c);
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(217, 46, 94, 0.36);
+    }
+
+    /* Grids de Intranet / Campus / Curso / Evaluación */
+    .intranet-welcome,
+    .campus-hero-modern,
+    .curso-hero,
+    .evaluacion-hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .campus-layout,
+    .curso-layout,
+    .evaluacion-layout {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* ---------------------------------
+       3. MENÚ PANEL ADMIN (TABLET Y CELULAR)
+       Botón circular flotante + desplegable institucional
+    --------------------------------- */
+    .admin-header {
+        position: fixed !important;
+        top: 14px !important;
+        right: 14px !important;
+        left: auto !important;
+        z-index: 1000;
+        width: auto !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 0 !important;
+        pointer-events: none;
+    }
+
+    .admin-brand,
+    .admin-header > form {
+        display: none !important;
+    }
+
+    .admin-menu-toggle {
+        pointer-events: auto;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px !important;
+        height: 48px !important;
+        padding: 0;
+        flex-shrink: 0;
+        background: #0A132D !important;
+        color: #ffffff !important;
+        border: 2px solid rgba(255, 255, 255, 0.92) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 8px 22px rgba(10, 19, 45, 0.34) !important;
+        font-size: 21px !important;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .admin-menu-toggle:active {
+        transform: scale(0.92);
+    }
+
+    .admin-menu-toggle[aria-expanded="true"] {
+        background: #D92E5E !important;
+        border-color: #ffffff !important;
+        box-shadow: 0 10px 26px rgba(217, 46, 94, 0.45) !important;
+    }
+
+    .admin-menu {
+        pointer-events: auto;
+        position: absolute !important;
+        top: calc(100% + 10px) !important;
+        right: 0 !important;
+        left: auto !important;
+        z-index: 1001;
+        display: none !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 3px !important;
+        width: 232px !important;
+        max-width: calc(100vw - 28px) !important;
+        max-height: 76vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 10px !important;
+        margin: 0 !important;
+        background: rgba(10, 19, 45, 0.95) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-top: 3px solid #D92E5E;
+        border-radius: 16px !important;
+        box-shadow: 0 20px 44px rgba(10, 19, 45, 0.38);
+        transform-origin: top right;
+        box-sizing: border-box;
+    }
+
+    .admin-menu.menu-open {
+        display: flex !important;
+        animation: menuDropDown 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .admin-menu a {
+        width: 100%;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px !important;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.94) !important;
+        background: transparent;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: background 0.16s ease, padding-left 0.16s ease;
+    }
+
+    .admin-menu a::after {
+        content: "›";
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.42);
+    }
+
+    .admin-menu a.active {
+        background: rgba(217, 46, 94, 0.22) !important;
+        color: #ffffff !important;
+        font-weight: 700;
+    }
+
+    .admin-menu a:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #ffffff !important;
+        padding-left: 15px !important;
+    }
+
+    .admin-mobile-logout {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .admin-mobile-logout .logout-btn {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 12px !important;
+        border-radius: 11px !important;
+        background: linear-gradient(135deg, #D92E5E, #b8204c) !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 6px 16px rgba(217, 46, 94, 0.36);
+        justify-content: center;
+        text-align: center;
+    }
+
+    .admin-container {
+        width: 94% !important;
+        max-width: 100% !important;
+        padding-top: 18px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .admin-card {
+        padding: 18px !important;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .form-grid,
+    .form-row {
+        grid-template-columns: 1fr !important;
+    }
+
+    .table-responsive,
+    .admin-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-card table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 768px) {
+    .side-access,
+    .service-grid,
+    .instagram-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr !important;
+    }
+
+    .campus-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .cert-page {
+        padding: 16px !important;
+    }
+
+    .certificado {
+        padding: 24px 18px !important;
+    }
+
+    .cert-footer {
+        flex-direction: column;
+        gap: 18px;
+        text-align: center;
+    }
+
+    .cert-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .cert-actions a,
+    .cert-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar,
+    .intranet-topbar,
+    .admin-header {
+        top: 12px !important;
+        right: 12px !important;
+    }
+
+    .topbar .menu-toggle,
+    .intranet-menu-toggle,
+    .admin-menu-toggle {
+        width: 46px !important;
+        height: 46px !important;
+        font-size: 20px !important;
+    }
+
+    .topbar .menu,
+    .intranet-mobile-drawer,
+    .admin-menu {
+        width: 214px !important;
+        padding: 9px !important;
+    }
+
+    .topbar .menu a,
+    .intranet-mobile-drawer a,
+    .admin-menu a {
+        min-height: 38px !important;
+        padding: 8px 11px !important;
+        font-size: 14px !important;
+    }
+}
+
+/* =========================================================
+   LOGO SIN FONDO EN TODAS LAS VISTAS
+========================================================= */
+.brand-img,
+.admin-brand img,
+.logo-area img,
+.cert-header img {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+

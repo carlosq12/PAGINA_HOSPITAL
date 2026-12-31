@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Panel Administrador | Hospital de Curepto</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/inicio_adm.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/responsive.css">
+    <link rel="stylesheet" href="<%= BASE_URL %>/src/css/admin_modern.css">
+</head>
+
+<body class="admin-modern-body">
+
+<header class="admin-header">
+    <div class="admin-header-inner">
+        <a href="<%= BASE_URL %>/admin/index_adm.php" class="admin-brand">
+            <img src="<%= BASE_URL %>/src/img/logo_hospital.png" alt="Hospital de Curepto">
+            <span class="admin-brand-title">Hospital de Curepto</span>
+        </a>
+
+        <button type="button"
+                class="admin-menu-toggle"
+                id="adminMenuToggle"
+                aria-label="Abrir menú"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="admin-menu" id="adminMenu" aria-label="Navegación administrativa">
+            <a href="<%= BASE_URL %>/admin/index_adm.php">Usuarios</a>
+            <a href="<%= BASE_URL %>/admin/galeria_adm.php">Galería</a>
+            <a href="<%= BASE_URL %>/admin/inicio_adm.php" class="active">Inicio</a>
+            <a href="<%= BASE_URL %>/admin/quienessomos_adm.php">Quiénes somos</a>
+            <a href="<%= BASE_URL %>/admin/intranet_adm.php">Administrar Intranet</a>
+            <a href="<%= BASE_URL %>/admin/campus_adm.php">Campus Virtual</a>
+            <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" class="admin-mobile-logout">
+                <button type="submit" name="cerrar_sesion" value="1" class="logout-btn">Cerrar sesión</button>
+            </form>
+        </nav>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" class="admin-logout-form">
+            <button type="submit" name="cerrar_sesion" value="1" class="logout-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="admin-container">
+
+    <section class="admin-hero" aria-label="Encabezado de gestión del portal público">
+        <div>
+            <span class="admin-hero-kicker">Panel Administrativo · Hospital de Curepto</span>
+            <h1>Portada y Contenidos de Inicio</h1>
+            <p>Gestiona el carrusel principal, accesos ciudadanos, noticias, servicios destacados, datos de contacto y redes sociales.</p>
+        </div>
+
+        <div class="admin-hero-actions">
+            <a href="#noticias" class="hero-action-primary">
+                <span>Publicar noticia</span>
+            </a>
+            <a href="#contacto" class="hero-action-secondary">
+                <span>Datos de contacto</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="admin-kpis" aria-label="Resumen de bloques de inicio">
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon pink" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="18" x2="12" y2="21"></line>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Slides en carrusel</span>
+                <strong><%= heroes.length %></strong>
+            </div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Accesos rápidos</span>
+                <strong><%= accesos.length %></strong>
+            </div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon navy" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Destacados laterales</span>
+                <strong><%= destacados.length %></strong>
+            </div>
+        </div>
+
+        <div class="admin-kpi-card">
+            <span class="admin-kpi-icon blue" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                    <path d="M18 14h-8"></path>
+                    <path d="M15 18h-5"></path>
+                    <path d="M10 6h8v4h-8V6Z"></path>
+                </svg>
+            </span>
+            <div class="admin-kpi-body">
+                <span>Noticias publicadas</span>
+                <strong><%= noticias.length %></strong>
+            </div>
+        </div>
+    </section>
+
+    <% if (mensaje) { %>
+        <div class="admin-alert" role="status" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span><%= mensaje %></span>
+        </div>
+    <% } %>
+
+    <nav class="admin-jump-bar" aria-label="Accesos a secciones de inicio">
+        <span class="admin-jump-label">Secciones:</span>
+        <a href="#carrusel" class="admin-jump-link">Carrusel</a>
+        <a href="#accesos" class="admin-jump-link">Accesos rápidos</a>
+        <a href="#destacados" class="admin-jump-link">Destacados</a>
+        <a href="#noticias" class="admin-jump-link">Noticias</a>
+        <a href="#contacto" class="admin-jump-link">Contacto y redes</a>
+        <a href="#servicios" class="admin-jump-link">Servicios</a>
+        <a href="#instagram" class="admin-jump-link">Instagram</a>
+        <a href="#facebook" class="admin-jump-link">Facebook</a>
+    </nav>
+
+    <section class="admin-panel-card" id="carrusel">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="18" x2="12" y2="21"></line>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Carrusel principal</h2>
+                    <p>Gestione las imágenes deslizantes que se muestran en la cabecera del portal público.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="guardar_hero">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="hero-titulo">Título del slide</label>
+                    <input id="hero-titulo" type="text" name="titulo" placeholder="Ej: Ingrese su solicitud OIRS" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="hero-imagen">Imagen del banner</label>
+                    <input id="hero-imagen" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="hero-subtitulo">Subtítulo / Descripción corta</label>
+                    <textarea id="hero-subtitulo" name="subtitulo" rows="2" placeholder="Escriba aquí la descripción complementaria..."></textarea>
+                </div>
+
+                <div class="user-field">
+                    <label for="hero-texto-boton">Texto del botón</label>
+                    <input id="hero-texto-boton" type="text" name="texto_boton" placeholder="Ej: Solicitar Aquí">
+                </div>
+
+                <div class="user-field">
+                    <label for="hero-enlace-boton">Enlace de redirección</label>
+                    <input id="hero-enlace-boton" type="text" name="enlace_boton" placeholder="Ej: /oirs.php o https://...">
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <div class="form-actions-left">
+                    <div class="inline-field-group">
+                        <label for="hero-orden">Orden</label>
+                        <input id="hero-orden" type="number" name="orden" value="0">
+                    </div>
+                    <label class="user-check-toggle" for="hero-activo">
+                        <input id="hero-activo" type="checkbox" name="activo" checked>
+                        <span>Slide activo y visible</span>
+                    </label>
+                </div>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_hero" value="1" class="adm-btn-primary">Guardar slide</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Slides publicados</h3>
+            <span><%= heroes.length %> elementos</span>
+        </div>
+
+        <div class="adm-items-grid cols-2">
+            <% heroes.forEach((h) => { %>
+                <article class="adm-item-card">
+                    <div class="adm-item-media is-hero">
+                        <img src="<%= imagenUrl(h.imagen) %>" alt="<%= h.titulo %>">
+                    </div>
+                    <div class="adm-item-body">
+                        <h3><%= h.titulo %></h3>
+                        <% if (h.subtitulo) { %>
+                            <p><%= h.subtitulo %></p>
+                        <% } %>
+                        <div class="adm-item-actions">
+                            <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=hero&eliminar=<%= h.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" id="accesos">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon navy" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Accesos rápidos</h2>
+                    <p>Accesos principales situados en la portada central del sitio público.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="guardar_acceso">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="acc-titulo">Título del acceso</label>
+                    <input id="acc-titulo" type="text" name="titulo" placeholder="Ej: Reserva de Horas">
+                </div>
+
+                <div class="user-field">
+                    <label for="acc-icono">Ícono representativo</label>
+                    <input id="acc-icono" type="text" name="icono" placeholder="Ej: 📅">
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="acc-desc">Descripción corta del servicio</label>
+                    <textarea id="acc-desc" name="descripcion" rows="2" placeholder="Breve texto descriptivo..."></textarea>
+                </div>
+
+                <div class="user-field">
+                    <label for="acc-img">Imagen opcional</label>
+                    <input id="acc-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="user-field">
+                    <label for="acc-enlace">Enlace destino</label>
+                    <input id="acc-enlace" type="text" name="enlace" placeholder="Ej: /reserva.php">
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <div class="form-actions-left">
+                    <div class="inline-field-group">
+                        <label for="acc-orden">Orden</label>
+                        <input id="acc-orden" type="number" name="orden" value="0">
+                    </div>
+                    <label class="user-check-toggle" for="acc-activo">
+                        <input id="acc-activo" type="checkbox" name="activo" checked>
+                        <span>Acceso activo</span>
+                    </label>
+                </div>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_acceso" value="1" class="adm-btn-primary">Guardar acceso</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Accesos publicados</h3>
+            <span><%= accesos.length %> elementos</span>
+        </div>
+
+        <div class="adm-items-grid">
+            <% accesos.forEach((a) => { %>
+                <article class="adm-item-card">
+                    <% if (a.imagen) { %>
+                        <div class="adm-item-media">
+                            <img src="<%= imagenUrl(a.imagen) %>" alt="<%= a.titulo %>">
+                        </div>
+                    <% } else { %>
+                        <div class="adm-item-icon-band">
+                            <span class="adm-doc-emblem"><%= a.icono || '•' %></span>
+                        </div>
+                    <% } %>
+
+                    <div class="adm-item-body">
+                        <h3><%= a.titulo %></h3>
+                        <% if (a.descripcion) { %>
+                            <p><%= a.descripcion %></p>
+                        <% } %>
+                        <div class="adm-item-actions">
+                            <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=acceso&eliminar=<%= a.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" id="destacados">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Accesos destacados laterales</h2>
+                    <p>Banners secundarios para resaltar servicios clave en la columna lateral del inicio.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="guardar_destacado">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="dest-sub">Subtítulo</label>
+                    <input id="dest-sub" type="text" name="subtitulo" placeholder="Ej: Accede a tu">
+                </div>
+
+                <div class="user-field">
+                    <label for="dest-tit">Título destacado</label>
+                    <input id="dest-tit" type="text" name="titulo" placeholder="Ej: Portal Paciente">
+                </div>
+
+                <div class="user-field">
+                    <label for="dest-img">Imagen del banner</label>
+                    <input id="dest-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="user-field">
+                    <label for="dest-enlace">Enlace de redirección</label>
+                    <input id="dest-enlace" type="text" name="enlace" placeholder="Ej: /portal.php">
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <div class="form-actions-left">
+                    <div class="inline-field-group">
+                        <label for="dest-orden">Orden</label>
+                        <input id="dest-orden" type="number" name="orden" value="0">
+                    </div>
+                    <label class="user-check-toggle" for="dest-activo">
+                        <input id="dest-activo" type="checkbox" name="activo" checked>
+                        <span>Destacado activo</span>
+                    </label>
+                </div>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_destacado" value="1" class="adm-btn-primary">Guardar destacado</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Destacados publicados</h3>
+            <span><%= destacados.length %> elementos</span>
+        </div>
+
+        <div class="adm-items-grid cols-2">
+            <% destacados.forEach((d) => { %>
+                <article class="adm-item-card">
+                    <% if (d.imagen) { %>
+                        <div class="adm-item-media is-hero">
+                            <img src="<%= imagenUrl(d.imagen) %>" alt="<%= d.titulo %>">
+                        </div>
+                    <% } %>
+
+                    <div class="adm-item-body">
+                        <% if (d.subtitulo) { %>
+                            <div class="adm-item-meta">
+                                <span class="adm-meta-accent"><%= d.subtitulo %></span>
+                            </div>
+                        <% } %>
+                        <h3><%= d.titulo %></h3>
+                        <div class="adm-item-actions">
+                            <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=destacado&eliminar=<%= d.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" id="noticias">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon navy" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                        <path d="M18 14h-8"></path>
+                        <path d="M15 18h-5"></path>
+                        <path d="M10 6h8v4h-8V6Z"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Noticias y Novedades</h2>
+                    <p>Publicación de comunicados institucionales y avisos de interés comunal.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="guardar_noticia">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="not-titulo">Título de la noticia</label>
+                    <input id="not-titulo" type="text" name="titulo" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="not-fecha">Fecha de publicación</label>
+                    <input id="not-fecha" type="date" name="fecha" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="not-categoria">Categoría</label>
+                    <input id="not-categoria" type="text" name="categoria" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="not-color">Color de etiqueta</label>
+                    <select id="not-color" name="color_tag">
+                        <option value="primary">Magenta Institucional</option>
+                        <option value="secondary">Rosado Secundario</option>
+                        <option value="tertiary">Azul Marino Profundo</option>
+                    </select>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="not-resumen">Resumen</label>
+                    <textarea id="not-resumen" name="resumen" rows="2" required></textarea>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="not-contenido">Contenido completo</label>
+                    <textarea id="not-contenido" name="contenido" rows="5"></textarea>
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="not-img">Fotografía de la noticia</label>
+                    <input id="not-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <label class="user-check-toggle" for="not-activo">
+                    <input id="not-activo" type="checkbox" name="activo" checked>
+                    <span>Publicar inmediatamente</span>
+                </label>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_noticia" value="1" class="adm-btn-primary">Publicar noticia</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Noticias publicadas</h3>
+            <span><%= noticias.length %> artículos</span>
+        </div>
+
+        <div class="adm-items-grid">
+            <% noticias.forEach((n) => { %>
+                <article class="adm-item-card">
+                    <div class="adm-item-media">
+                        <img src="<%= imagenUrl(n.imagen) %>" alt="<%= n.titulo %>">
+                    </div>
+                    <div class="adm-item-body">
+                        <div class="adm-item-meta">
+                            <span><%= n.fecha %></span>
+                            <% if (n.categoria) { %>
+                                <span class="adm-meta-sep" aria-hidden="true">·</span>
+                                <span class="adm-meta-accent"><%= n.categoria %></span>
+                            <% } %>
+                        </div>
+                        <h3><%= n.titulo %></h3>
+                        <p><%= n.resumen %></p>
+                        <div class="adm-item-actions">
+                            <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=noticia&eliminar=<%= n.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" id="contacto">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Información de Contacto y Pie de Página</h2>
+                    <p>Actualice los datos institucionales fijos y los enlaces a redes sociales del sitio.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php">
+            <input type="hidden" name="accion" value="guardar_contacto">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="cnt-nombre">Nombre de la institución</label>
+                    <input id="cnt-nombre" type="text" name="nombre" value="<%= contacto.nombre %>">
+                </div>
+
+                <div class="user-field">
+                    <label for="cnt-telefono">Teléfono</label>
+                    <input id="cnt-telefono" type="text" name="telefono" value="<%= contacto.telefono %>">
+                </div>
+
+                <div class="user-field">
+                    <label for="cnt-correo">Correo electrónico</label>
+                    <input id="cnt-correo" type="email" name="correo" value="<%= contacto.correo %>">
+                </div>
+
+                <div class="user-field">
+                    <label for="cnt-direccion">Dirección</label>
+                    <input id="cnt-direccion" type="text" name="direccion" value="<%= contacto.direccion %>">
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="cnt-mapa">Coordenadas del mapa</label>
+                    <textarea id="cnt-mapa" name="mapa" rows="2"><%= contacto.mapa %></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions-bar align-end">
+                <button type="submit" name="guardar_contacto" value="1" class="adm-btn-primary">Actualizar datos de contacto</button>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Redes sociales</h3>
+            <span><%= redes.length %> canales</span>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php">
+            <input type="hidden" name="accion" value="guardar_redes">
+
+            <div class="adm-social-list">
+                <% redes.forEach((red) => { %>
+                    <div class="adm-social-row">
+                        <div class="user-field">
+                            <label for="red-<%= red.id %>"><%= red.nombre %></label>
+                            <input id="red-<%= red.id %>" type="text" name="redes[<%= red.id %>][enlace]" value="<%= red.enlace %>">
+                        </div>
+
+                        <label class="user-check-toggle" for="red-act-<%= red.id %>">
+                            <input id="red-act-<%= red.id %>" type="checkbox" name="redes[<%= red.id %>][activo]" <%= red.activo ? 'checked' : '' %>>
+                            <span>Activo</span>
+                        </label>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="form-actions-bar align-end">
+                <button type="submit" name="guardar_redes" value="1" class="adm-btn-primary">Guardar redes sociales</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-panel-card" id="servicios">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon navy" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Servicios Destacados</h2>
+                    <p>Servicios asistenciales visibles en la página principal.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php" enctype="multipart/form-data">
+            <input type="hidden" name="accion" value="guardar_servicio">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="srv-titulo">Título del servicio</label>
+                    <input id="srv-titulo" type="text" name="titulo" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="srv-img">Imagen opcional</label>
+                    <input id="srv-img" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="srv-desc">Descripción</label>
+                    <textarea id="srv-desc" name="descripcion" rows="2" required></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <div class="form-actions-left">
+                    <div class="inline-field-group">
+                        <label for="srv-orden">Orden</label>
+                        <input id="srv-orden" type="number" name="orden" value="0">
+                    </div>
+
+                    <label class="user-check-toggle" for="srv-activo">
+                        <input id="srv-activo" type="checkbox" name="activo" checked>
+                        <span>Servicio activo</span>
+                    </label>
+                </div>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_servicio" value="1" class="adm-btn-primary">Guardar servicio</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="panel-subhead">
+            <h3>Servicios registrados</h3>
+            <span><%= servicios.length %> servicios</span>
+        </div>
+
+        <div class="adm-items-grid">
+            <% servicios.forEach((s) => { %>
+                <article class="adm-item-card">
+                    <% if (s.imagen) { %>
+                        <div class="adm-item-media">
+                            <img src="<%= imagenUrl(s.imagen) %>" alt="<%= s.titulo %>">
+                        </div>
+                    <% } %>
+
+                    <div class="adm-item-body">
+                        <h3><%= s.titulo %></h3>
+                        <p><%= s.descripcion %></p>
+                        <div class="adm-item-actions">
+                            <a class="tbl-btn-delete" href="<%= BASE_URL %>/admin/inicio_adm.php?tipo=servicio&eliminar=<%= s.id %>&csrf=<%= encodeURIComponent(csrfToken) %>">Eliminar</a>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" id="instagram">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Configuración Instagram</h2>
+                    <p>Actualiza el Instagram ID y el token de acceso de Meta Graph API.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php">
+            <input type="hidden" name="accion" value="guardar_instagram">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="ig-id">Instagram ID</label>
+                    <input id="ig-id" type="text" class="mono-input" name="instagram_id" value="<%= instagramConfig.instagram_id %>" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="ig-fecha">Fecha de generación del token</label>
+                    <input id="ig-fecha" type="date" name="fecha_token" value="<%= instagramConfig.fecha_token %>">
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="ig-token">Access Token</label>
+                    <textarea id="ig-token" name="access_token" rows="3" placeholder="<%= instagramConfig.access_token ? 'Token guardado de forma segura (dejar vacío para mantener el actual)' : 'Pega aquí tu Access Token de Meta Graph API' %>" <%= instagramConfig.access_token ? '' : 'required' %>></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <label class="user-check-toggle" for="ig-activo">
+                    <input id="ig-activo" type="checkbox" name="activo" <%= Number(instagramConfig.activo) === 1 ? 'checked' : '' %>>
+                    <span>Integración activa</span>
+                </label>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_instagram" value="1" class="adm-btn-primary">Guardar configuración Instagram</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-panel-card" id="facebook">
+        <div class="panel-card-head">
+            <div class="panel-card-title-group">
+                <span class="panel-card-icon navy" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Configuración Facebook</h2>
+                    <p>Actualiza el Page ID y el token de acceso de Facebook Graph API.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="<%= BASE_URL %>/admin/inicio_adm.php">
+            <input type="hidden" name="accion" value="guardar_facebook">
+
+            <div class="user-form-grid">
+                <div class="user-field">
+                    <label for="fb-id">Page ID</label>
+                    <input id="fb-id" type="text" class="mono-input" name="page_id" value="<%= facebookConfig.page_id %>" required>
+                </div>
+
+                <div class="user-field">
+                    <label for="fb-fecha">Fecha de generación del token</label>
+                    <input id="fb-fecha" type="date" name="fecha_token" value="<%= facebookConfig.fecha_token %>">
+                </div>
+
+                <div class="user-field span-2">
+                    <label for="fb-token">Page Access Token</label>
+                    <textarea id="fb-token" name="access_token" rows="3" placeholder="<%= facebookConfig.access_token ? 'Token guardado de forma segura (dejar vacío para mantener el actual)' : 'Pega aquí tu Page Access Token de Facebook' %>" <%= facebookConfig.access_token ? '' : 'required' %>></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions-bar">
+                <label class="user-check-toggle" for="fb-activo">
+                    <input id="fb-activo" type="checkbox" name="activo" <%= Number(facebookConfig.activo) === 1 ? 'checked' : '' %>>
+                    <span>Integración activa</span>
+                </label>
+
+                <div class="form-actions-buttons">
+                    <button type="submit" name="guardar_facebook" value="1" class="adm-btn-primary">Guardar configuración Facebook</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("adminMenuToggle");
+    const menu = document.getElementById("adminMenu");
+    if (!toggle || !menu) return;
+
+    function cerrar() {
+        menu.classList.remove("menu-open");
+        toggle.textContent = "☰";
+        toggle.setAttribute("aria-label", "Abrir menú");
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    toggle.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const abierto = menu.classList.toggle("menu-open");
+        toggle.textContent = abierto ? "✕" : "☰";
+        toggle.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+        toggle.setAttribute("aria-expanded", abierto ? "true" : "false");
+    });
+
+    menu.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("click", cerrar);
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 1024) cerrar();
+    });
+});
+</script>
+</body>
+</html>

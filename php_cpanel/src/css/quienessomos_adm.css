@@ -1,0 +1,327 @@
+:root {
+    --gob-primary: #D92E5E;
+    --gob-secondary: #F06A8F;
+    --gob-tertiary: #0A132D;
+    --gob-neutral: #F7F7F7;
+    --gob-white: #FFFFFF;
+    --gob-black: #111111;
+    --gob-gray-a: #4A4A4A;
+    --gob-border: #E5E7EB;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #F4F6F9;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--gob-black);
+}
+
+.admin-header {
+    min-height: 82px;
+    background: var(--gob-tertiary);
+    color: white;
+    padding: 14px 30px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 30px;
+    border-bottom: 4px solid var(--gob-primary);
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+    .admin-brand img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        background: white;
+        padding: 6px;
+        border-radius: 50%;
+    }
+
+    .admin-brand h1 {
+        margin: 0;
+        font-size: 23px;
+    }
+
+    .admin-brand span {
+        font-size: 14px;
+        opacity: .85;
+    }
+
+.admin-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+    .admin-menu a {
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+        padding: 11px 15px;
+        border-radius: 4px;
+    }
+
+        .admin-menu a.active,
+        .admin-menu a:hover {
+            background: var(--gob-primary);
+        }
+
+.logout-btn,
+.btn-primary {
+    background: var(--gob-primary);
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+    .logout-btn:hover,
+    .btn-primary:hover {
+        background: #C92752;
+    }
+
+.admin-container {
+    padding: 32px;
+}
+
+.admin-card {
+    background: white;
+    padding: 26px;
+    border: 1px solid var(--gob-border);
+    box-shadow: 0 8px 22px rgba(0,0,0,.06);
+    margin-bottom: 30px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+    .card-header h2 {
+        margin: 0;
+        color: var(--gob-tertiary);
+        font-size: 26px;
+    }
+
+    .card-header p {
+        margin: 6px 0 0;
+        color: var(--gob-gray-a);
+    }
+
+.mensaje-admin {
+    background: #E8F4FF;
+    border-left: 5px solid #006CB7;
+    padding: 13px;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.admin-form {
+    display: grid;
+    gap: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.admin-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 700;
+    color: var(--gob-tertiary);
+}
+
+.admin-form input,
+.admin-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #CCC;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+    .admin-form input:focus,
+    .admin-form textarea:focus {
+        outline: none;
+        border-color: #006CB7;
+        box-shadow: 0 0 0 3px rgba(0,108,183,.12);
+    }
+
+.preview-img {
+    width: 100%;
+    max-width: 520px;
+    border: 1px solid var(--gob-border);
+    overflow: hidden;
+    background: var(--gob-neutral);
+}
+
+    .preview-img img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        display: block;
+    }
+
+.directivos-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.directivo-admin-card {
+    background: white;
+    border: 1px solid var(--gob-border);
+    box-shadow: 0 6px 16px rgba(0,0,0,.06);
+    overflow: hidden;
+}
+
+    .directivo-admin-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .directivo-admin-card div {
+        padding: 16px;
+    }
+
+    .directivo-admin-card h3 {
+        margin: 0 0 8px;
+        color: var(--gob-tertiary);
+    }
+
+    .directivo-admin-card p {
+        margin: 0 0 12px;
+        color: var(--gob-gray-a);
+    }
+
+.badge {
+    display: inline-block;
+    padding: 6px 10px;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+}
+
+.badge-success {
+    background: #198754;
+}
+
+.badge-danger {
+    background: #DC3545;
+}
+
+.acciones-directivo {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 0 !important;
+}
+
+.btn-editar {
+    background: #006CB7;
+    color: white;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn-eliminar {
+    background: #DC3545;
+    color: white;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn-editar:hover {
+    background: #00518A;
+}
+
+.btn-eliminar:hover {
+    background: #B02A37;
+}
+
+@media (max-width: 1000px) {
+    .admin-header {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+    }
+
+    .admin-menu {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .directivos-admin-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .admin-container {
+        padding: 22px;
+    }
+
+    .form-grid,
+    .directivos-admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+.btn-secondary {
+    background: #4A4A4A;
+    color: white;
+    padding: 12px 18px;
+    font-weight: 700;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+    .btn-secondary:hover {
+        background: #333;
+    }
+
+.check-label {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--gob-tertiary);
+}
+
+    .check-label input {
+        width: auto;
+    }
